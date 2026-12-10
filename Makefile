@@ -1,4 +1,4 @@
-.PHONY: install demo dev test lint build
+.PHONY: install demo dev test lint build migrate seed seed-local
 
 install:
 	npm install
@@ -19,3 +19,12 @@ lint:
 
 build:
 	npm run build
+
+migrate:
+	uv --directory backend run alembic upgrade head
+
+seed:
+	uv --directory backend run python -m app.seed
+
+seed-local:
+	uv --directory backend run python -m app.seed --local

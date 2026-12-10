@@ -21,8 +21,9 @@ This project is built one feature at a time for a student learning full-stack de
 
 ## Project status
 
-The **customer website and owner app are built and run on fake data** in the browser.
-There is no backend yet; the `backend/` folder is still a skeleton.
+The **backend API is built, deployed, and saving real data in Neon Postgres**.
+The **frontend still reads and writes `localStorage`**: connecting the screens to
+the API is the next feature.
 
 - [x] Customer site: Home, Menu, Product detail, Our story, Pickup, Contact
 - [x] Owner app: login, dashboard, orders, products, inventory, schedule, settings
@@ -31,8 +32,10 @@ There is no backend yet; the `backend/` folder is still a skeleton.
 - [x] Data survives a page refresh
 - [x] Mobile layouts
 - [x] Deployed to Vercel: <https://banella-rd.vercel.app>
+- [x] Backend API: products, orders, inventory, pickup slots, settings, owner login
+- [x] Neon Postgres: tables migrated and seeded with demo data
+- [ ] Frontend uses the API instead of `localStorage`
 - [ ] `design.pen` is not in the repository yet; `DESIGN.md` is the visual source
-- [ ] Backend features and real persistence
 
 `DESIGN.md` is the source of truth for colors, fonts, and layout.
 
@@ -86,14 +89,49 @@ make build
 On Windows without `make`, the same commands work as `npm run lint`,
 `npm run test`, and `npm run build`.
 
+## API
+
+The API is live at <https://banella-rd.vercel.app/api>. The interactive API docs
+run locally at <http://localhost:8000/docs>.
+
+| Method | Path | Who |
+| --- | --- | --- |
+| `GET` | `/api/health` | anyone |
+| `GET` | `/api/db` | anyone, returns everything at once |
+| `GET` | `/api/products`, `/api/products/{id}` | anyone |
+| `POST` `PATCH` `DELETE` | `/api/products` | owner only |
+| `GET` | `/api/orders`, `/api/orders/{id}` | anyone |
+| `POST` | `/api/orders` | anyone (checkout) |
+| `PATCH` `DELETE` | `/api/orders/{id}` | owner only |
+| `GET` | `/api/inventory` | anyone |
+| `POST` `PATCH` `DELETE` | `/api/inventory`, `/api/inventory/{id}` | owner only |
+| `POST` | `/api/inventory/{id}/adjust` | owner only |
+| `GET` | `/api/slots` | anyone |
+| `PATCH` | `/api/slots/{id}` | owner only |
+| `GET` | `/api/settings` | anyone |
+| `PATCH` | `/api/settings` | owner only |
+| `POST` | `/api/auth/login` | anyone with the owner password |
+| `GET` | `/api/auth/me` | owner only |
+| `POST` | `/api/admin/reset` | owner only |
+
+"Owner only" means the request needs `Authorization: Bearer <token>`, where the
+token comes from `/api/auth/login`.
+
+Prices are always read from the database, so a customer cannot send their own
+price. Placing an order also lowers the product stock and books a pickup slot.
+
 ## Deployment
 
 Live site: <https://banella-rd.vercel.app>
 
-- Vercel project: `banella-rd` (production deploys come from `.vercel` link info, which is git-ignored).
-- `vercel.json` at the repository root sets the install command, build command, and `frontend/dist` as the output folder.
-- The site uses hash routing, so it needs no SPA rewrite rule.
-- `.vercelignore` keeps the backend, secrets, and `node_modules` out of the upload.
+One Vercel project serves two services, set up in `vercel.json`:
+
+- `backend` (FastAPI, `backend/`) answers every `/api/*` request.
+- `frontend` (Vite, `frontend/`) answers everything else.
+- Both share one domain, so the frontend can call `/api` with no CORS setup.
+
+The site uses hash routing, so it needs no SPA rewrite rule.
+`.vercelignore` keeps secrets, `node_modules`, and `.venv` out of the upload.
 
 Deploy by hand:
 
@@ -105,8 +143,20 @@ vercel --prod
 
 Copy `.env.example` to `.env` and fill in your own values. Never commit real secrets.
 
+Database:
+
 - `DATABASE_URL` is the pooled Neon Postgres URL, used by the app at runtime.
 - `DATABASE_URL_UNPOOLED` is the direct URL, used by Alembic migrations.
+
+Owner login:
+
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD` default to `demo@example.com` / `demo1234`.
+- `AUTH_SECRET` signs the login token. Always set a real value in production.
+- `AUTH_TOKEN_TTL_SECONDS` is how long a sign-in lasts (default 12 hours).
+- `CORS_ORIGINS` is a comma separated list of allowed browser origins.
+
+Frontend:
+
 - `VITE_API_URL` is the backend address the frontend calls.
 
 `neon deploy` writes the real Neon values to `.env.local`, which is git-ignored.
@@ -123,9 +173,25 @@ neon.ts     Neon service configuration
 
 ## Database
 
-- Development uses SQLite at `backend/dev.db`, created automatically on first use.
+- Development uses SQLite at `backend/dev.db`.
 - Production uses Neon Postgres.
 - Migrations use Alembic with the unpooled connection string.
 
+Create or update the tables:
+
+```bash
+make migrate
+```
+
+Fill the database with the demo bakery data:
+
+```bash
+make seed        # uses the database in .env.local (Neon)
+make seed-local  # uses the local SQLite file
+```
+
+Seeding deletes the existing rows first, so it is safe to run more than once.
+
 The backend uses the pure-Python `pg8000` driver so it installs on every platform,
-including Windows on ARM.
+including Windows on ARM. Neon requires an encrypted connection, so `app/db.py`
+builds an SSL context for Postgres and drops the libpq-only URL flags.

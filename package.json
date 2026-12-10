@@ -11,7 +11,10 @@
     "test": "npm run test:api && npm run test:web",
     "test:api": "uv --directory backend run pytest",
     "test:web": "npm --prefix frontend run typecheck",
-    "lint": "uv --directory backend run ruff check . && npm --prefix frontend run typecheck"
+    "lint": "uv --directory backend run ruff check . && npm --prefix frontend run typecheck",
+    "migrate": "uv --directory backend run alembic upgrade head",
+    "seed": "uv --directory backend run python -m app.seed",
+    "seed:local": "uv --directory backend run python -m app.seed --local"
   },
   "dependencies": {
     "@neon/config": "^1.14.6",

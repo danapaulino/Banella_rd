@@ -1,9 +1,10 @@
 """Alembic environment configuration."""
 
+import ssl
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import create_engine, pool
 
 import app.models  # noqa: F401
 from app.config import MIGRATIONS_DATABASE_URL
@@ -16,6 +17,13 @@ if config.config_file_name is not None:
 
 config.set_main_option("sqlalchemy.url", MIGRATIONS_DATABASE_URL.replace("%", "%%"))
 target_metadata = Base.metadata
+
+
+def _connect_args() -> dict:
+    """Neon needs encryption. pg8000 takes an SSL context."""
+    if MIGRATIONS_DATABASE_URL.startswith("postgresql"):
+        return {"ssl_context": ssl.create_default_context()}
+    return {}
 
 
 def run_migrations_offline() -> None:
@@ -33,10 +41,10 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations against a live connection."""
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
+    connectable = create_engine(
+        MIGRATIONS_DATABASE_URL,
         poolclass=pool.NullPool,
+        connect_args=_connect_args(),
     )
 
     with connectable.connect() as connection:

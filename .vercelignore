@@ -4,13 +4,15 @@
 !.env.example
 .neon
 
-# Not needed for the frontend build
-backend/
+# Local Python environment and databases
+.venv/
+**/.venv/
+**/__pycache__/
+*.db
+
+# Installed packages and build output
 node_modules/
 **/node_modules/
 **/dist/
-**/__pycache__/
-.venv/
-**/.venv/
-*.db
+
 .git/
