@@ -1,0 +1,23 @@
+{
+  "name": "banella-rd",
+  "private": true,
+  "scripts": {
+    "setup": "npm install && npm --prefix frontend install && uv --directory backend sync",
+    "demo": "npm --prefix frontend run dev",
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "uv --directory backend run uvicorn app.main:app --reload --port 8000",
+    "dev:web": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test": "npm run test:api && npm run test:web",
+    "test:api": "uv --directory backend run pytest",
+    "test:web": "npm --prefix frontend run typecheck",
+    "lint": "uv --directory backend run ruff check . && npm --prefix frontend run typecheck"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.6",
+    "@neon/env": "^2.1.9"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
