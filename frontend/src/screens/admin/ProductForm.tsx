@@ -4,6 +4,7 @@ import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
 import { Modal } from "../../components/Modal";
 import { CATEGORY_KEYS, useT } from "../../lib/i18n";
+import { photoToDataURL } from "../../lib/image";
 import { navigate } from "../../lib/router";
 import { deleteProduct, saveProduct, useDB } from "../../lib/store";
 import { CATEGORIES, TINTS, type Category, type Tint } from "../../types";
@@ -20,6 +21,8 @@ export function ProductForm({ id }: { id?: string }) {
     existing?.category ?? "Sourdough",
   );
   const [description, setDescription] = useState(existing?.description ?? "");
+  const [image, setImage] = useState(existing?.image ?? "");
+  const [imageError, setImageError] = useState("");
   const [price, setPrice] = useState(existing?.price ?? 0);
   const [stock, setStock] = useState(existing?.stock ?? 0);
   const [tint, setTint] = useState<Tint>(existing?.tint ?? "sage");
@@ -52,6 +55,7 @@ export function ProductForm({ id }: { id?: string }) {
       price,
       stock: Math.max(0, Math.round(stock)),
       tint,
+      image,
       allergens: allergens
         .split(",")
         .map((item) => item.trim())
@@ -173,6 +177,72 @@ export function ProductForm({ id }: { id?: string }) {
             data-testid="product-description"
           />
         </Field>
+
+        <div class="field">
+          <label for="product-image">{t("admin.form.image")}</label>
+          <div class="image-field">
+            <div class="image-preview-box">
+              {image ? (
+                <img
+                  class="image-preview"
+                  src={image}
+                  alt={t("admin.form.previewAlt")}
+                />
+              ) : (
+                <span class="image-empty">JPG / PNG</span>
+              )}
+            </div>
+            <div class="image-actions">
+              <label class="btn btn-secondary btn-sm" for="product-image">
+                {image ? t("admin.form.changeImage") : t("admin.form.chooseImage")}
+              </label>
+              <input
+                id="product-image"
+                class="visually-hidden"
+                type="file"
+                accept="image/*"
+                data-testid="product-image"
+                onChange={async (event) => {
+                  const input = event.currentTarget;
+                  const file = input.files?.[0];
+                  if (!file) {
+                    return;
+                  }
+                  setImageError("");
+                  try {
+                    setImage(await photoToDataURL(file));
+                  } catch (error) {
+                    const reason = error instanceof Error ? error.message : "";
+                    setImageError(
+                      reason === "not-an-image"
+                        ? t("admin.form.imageType")
+                        : reason === "too-large"
+                          ? t("admin.form.imageTooBig")
+                          : t("admin.form.imageError"),
+                    );
+                  } finally {
+                    input.value = "";
+                  }
+                }}
+              />
+              {image ? (
+                <button
+                  type="button"
+                  class="link-danger"
+                  onClick={() => {
+                    setImage("");
+                    setImageError("");
+                  }}
+                  data-testid="product-image-remove"
+                >
+                  {t("admin.form.removeImage")}
+                </button>
+              ) : null}
+              <p class="field-hint">{t("admin.form.imageHint")}</p>
+            </div>
+          </div>
+          {imageError ? <p class="form-error">{imageError}</p> : null}
+        </div>
 
         <div class="check-row">
           <label class="check">

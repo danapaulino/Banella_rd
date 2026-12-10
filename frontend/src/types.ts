@@ -18,6 +18,7 @@ export interface Product {
   allergens: string[];
   stock: number;
   tint: Tint;
+  image: string;
 }
 
 export interface OrderItem {

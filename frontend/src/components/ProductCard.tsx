@@ -2,7 +2,7 @@ import type { Product } from "../types";
 import { money } from "../lib/format";
 import { CATEGORY_KEYS, useT } from "../lib/i18n";
 import { addToCart } from "../lib/store";
-import { Artwork } from "./Artwork";
+import { ProductImage } from "./ProductImage";
 
 export function ProductCard({ product }: { product: Product }) {
   const t = useT();
@@ -15,7 +15,7 @@ export function ProductCard({ product }: { product: Product }) {
         href={`#/menu/${product.id}`}
         aria-label={t("card.view", { name: product.name })}
       >
-        <Artwork tint={product.tint} label={product.name} />
+        <ProductImage product={product} />
       </a>
       <div class="product-card-body">
         <p class="eyebrow">{t(CATEGORY_KEYS[product.category])}</p>

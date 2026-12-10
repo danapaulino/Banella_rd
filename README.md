@@ -28,6 +28,7 @@ browser are saved in the database and show up in the owner app.
 - [x] Basket and checkout save orders through the API
 - [x] Mobile layouts
 - [x] Customer site in Spanish and English; owner app always in Spanish
+- [x] Product photos: the owner picks one in the product form
 - [x] Deployed to Vercel: <https://banella-rd.vercel.app>
 - [x] Backend API: products, orders, inventory, pickup slots, settings, owner login
 - [x] Neon Postgres: tables migrated and seeded with demo data
@@ -89,6 +90,17 @@ Owner app: open http://localhost:5173/#/admin and sign in with
 
 To add a new label, add the key to both `en` and `es` in
 `frontend/src/lib/i18n.ts`, then call `t("your.key")` in the component.
+
+## Product photos
+
+- The owner adds a photo in **Productos → Editar/Añadir producto**.
+- The browser resizes the file to at most 1000 px and turns it into a JPEG
+  before sending it, so the request stays small.
+- The photo is saved in the `image` column of `products` as a data URL.
+  A product without a photo keeps the drawn bread artwork.
+- Customers see the photo on the menu card, product page, and in the basket.
+- `image` is a text column, so no extra storage service is needed. If the
+  bakery grows a lot of photos, move them to Vercel Blob later.
 
 ## Checks
 

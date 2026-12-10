@@ -1,9 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
 
-import { Artwork } from "../components/Artwork";
 import { Button } from "../components/Button";
 import { EmptyState } from "../components/EmptyState";
 import { Field } from "../components/Field";
+import { ProductImage } from "../components/ProductImage";
 import { money, todayISO } from "../lib/format";
 import { useT } from "../lib/i18n";
 import {
@@ -132,7 +132,7 @@ export function CartDrawer({
                   {items.map(({ product, qty }) => (
                     <li class="cart-item" key={product.id}>
                       <div class="cart-item-art">
-                        <Artwork tint={product.tint} label={product.name} />
+                        <ProductImage product={product} />
                       </div>
                       <div class="cart-item-main">
                         <p class="cart-item-name">{product.name}</p>

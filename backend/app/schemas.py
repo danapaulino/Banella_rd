@@ -41,6 +41,7 @@ class ProductOut(ApiModel):
     allergens: list[str]
     stock: int
     tint: Tint
+    image: str = ""
 
 
 class ProductCreate(ApiModel):
@@ -55,6 +56,7 @@ class ProductCreate(ApiModel):
     allergens: list[str] = Field(default_factory=list)
     stock: int = Field(default=0, ge=0)
     tint: Tint = "sage"
+    image: str = Field(default="", max_length=2_000_000)
 
 
 class ProductUpdate(ApiModel):
@@ -69,6 +71,7 @@ class ProductUpdate(ApiModel):
     allergens: list[str] | None = None
     stock: int | None = Field(default=None, ge=0)
     tint: Tint | None = None
+    image: str | None = Field(default=None, max_length=2_000_000)
 
 
 # --- Orders -----------------------------------------------------------------

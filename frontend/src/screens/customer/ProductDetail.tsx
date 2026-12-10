@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 
-import { Artwork } from "../../components/Artwork";
 import { ProductCard } from "../../components/ProductCard";
+import { ProductImage } from "../../components/ProductImage";
 import { money } from "../../lib/format";
 import { CATEGORY_KEYS, useT } from "../../lib/i18n";
 import { addToCart, useDB } from "../../lib/store";
@@ -34,7 +34,7 @@ export function ProductDetail({ id }: { id: string }) {
 
           <div class="detail-grid">
             <div class="detail-art">
-              <Artwork tint={product.tint} label={product.name} />
+              <ProductImage product={product} />
             </div>
 
             <div class="detail-body">

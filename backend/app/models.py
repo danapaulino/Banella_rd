@@ -32,6 +32,7 @@ class Product(Base):
     allergens: Mapped[list[str]] = mapped_column(JSON, default=list)
     stock: Mapped[int] = mapped_column(Integer, default=0)
     tint: Mapped[str] = mapped_column(String(20), default="sage")
+    image: Mapped[str] = mapped_column(Text, default="")
     sort_order: Mapped[int] = mapped_column(Integer, default=0, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 

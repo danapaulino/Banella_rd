@@ -91,8 +91,15 @@ export function Products() {
               {products.map((product) => (
                 <tr key={product.id} data-testid="product-row">
                   <td>
-                    <span class="cell-strong">{product.name}</span>
-                    <span class="cell-muted">{product.description}</span>
+                    <div class="row-product">
+                      {product.image ? (
+                        <img class="table-thumb" src={product.image} alt="" />
+                      ) : null}
+                      <div>
+                        <span class="cell-strong">{product.name}</span>
+                        <span class="cell-muted">{product.description}</span>
+                      </div>
+                    </div>
                   </td>
                   <td>{t(CATEGORY_KEYS[product.category])}</td>
                   <td class="align-right">{money(product.price)}</td>

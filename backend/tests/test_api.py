@@ -92,21 +92,28 @@ def test_bad_token_is_rejected(client) -> None:
 def test_create_and_delete_product(client, auth_headers) -> None:
     created = client.post(
         "/api/products",
-        json={"name": "Test Loaf", "price": 4.5, "stock": 3},
+        json={
+            "name": "Test Loaf",
+            "price": 4.5,
+            "stock": 3,
+            "image": "data:image/png;base64,AAAA",
+        },
         headers=auth_headers,
     )
     assert created.status_code == 201
     product = created.json()
     assert product["name"] == "Test Loaf"
     assert product["category"] == "Sourdough"
+    assert product["image"] == "data:image/png;base64,AAAA"
 
     updated = client.patch(
         f"/api/products/{product['id']}",
-        json={"price": 5},
+        json={"price": 5, "image": ""},
         headers=auth_headers,
     )
     assert updated.status_code == 200
     assert updated.json()["price"] == 5
+    assert updated.json()["image"] == ""
 
     deleted = client.delete(f"/api/products/{product['id']}", headers=auth_headers)
     assert deleted.status_code == 204
