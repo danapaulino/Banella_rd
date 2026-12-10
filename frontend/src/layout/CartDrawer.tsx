@@ -34,6 +34,7 @@ export function CartDrawer({
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [createdCode, setCreatedCode] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -55,7 +56,7 @@ export function CartDrawer({
     return null;
   }
 
-  const placeOrder = () => {
+  const placeOrder = async () => {
     if (!customer.trim() || !email.trim() || !phone.trim()) {
       setError("Please add your name, email, and phone.");
       return;
@@ -69,7 +70,9 @@ export function CartDrawer({
       return;
     }
 
-    const order = createOrder({
+    setError("");
+    setBusy(true);
+    const order = await createOrder({
       customer: customer.trim(),
       email: email.trim(),
       phone: phone.trim(),
@@ -83,6 +86,12 @@ export function CartDrawer({
         price: product.price,
       })),
     });
+    setBusy(false);
+
+    if (!order) {
+      setError("We could not save your order. Please try again.");
+      return;
+    }
 
     setCreatedCode(order.code);
     clearCart();
@@ -182,7 +191,7 @@ export function CartDrawer({
               class="stack"
               onSubmit={(event) => {
                 event.preventDefault();
-                placeOrder();
+                void placeOrder();
               }}
             >
               <Field id="checkout-name" label="Full name">
@@ -259,8 +268,8 @@ export function CartDrawer({
                 >
                   Back
                 </Button>
-                <Button type="submit" data-testid="checkout-submit">
-                  Place order · {money(total)}
+                <Button type="submit" data-testid="checkout-submit" disabled={busy}>
+                  {busy ? "Placing order…" : `Place order · ${money(total)}`}
                 </Button>
               </div>
             </form>

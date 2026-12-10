@@ -2,9 +2,8 @@
 
 A website for a small-batch sourdough bakery, plus a private web app for the owner.
 
-- **Customer website:** browse the menu, read the bakery story, and find pickup details.
-- **Owner app:** manage products, orders, and pickups.
-- **Demo mode:** the frontend can run with no backend, using browser `localStorage`.
+- **Customer website:** browse the menu, read the bakery story, and place a pickup order.
+- **Owner app:** manage products, orders, inventory, pickups, and settings.
 
 This project is built one feature at a time for a student learning full-stack development.
 
@@ -14,27 +13,24 @@ This project is built one feature at a time for a student learning full-stack de
 | --- | --- |
 | Frontend | Preact, TypeScript, Vite (`frontend/`) |
 | Backend | FastAPI, SQLAlchemy, Alembic, uv (`backend/`) |
-| Demo mode | Browser `localStorage`, no backend |
 | Development database | SQLite |
 | Production database | Neon Postgres |
-| Hosting | Vercel |
+| Hosting | Vercel (frontend and backend in one project) |
 
 ## Project status
 
-The **backend API is built, deployed, and saving real data in Neon Postgres**.
-The **frontend still reads and writes `localStorage`**: connecting the screens to
-the API is the next feature.
+The **whole app runs on the real API and Neon Postgres**. Orders placed in the
+browser are saved in the database and show up in the owner app.
 
 - [x] Customer site: Home, Menu, Product detail, Our story, Pickup, Contact
 - [x] Owner app: login, dashboard, orders, products, inventory, schedule, settings
-- [x] Demo login: `demo@example.com` / `demo1234`
-- [x] Basket and checkout save orders to `localStorage`
-- [x] Data survives a page refresh
+- [x] Owner login: `demo@example.com` / `demo1234`
+- [x] Basket and checkout save orders through the API
 - [x] Mobile layouts
 - [x] Deployed to Vercel: <https://banella-rd.vercel.app>
 - [x] Backend API: products, orders, inventory, pickup slots, settings, owner login
 - [x] Neon Postgres: tables migrated and seeded with demo data
-- [ ] Frontend uses the API instead of `localStorage`
+- [x] Frontend loads and saves everything through the API
 - [ ] `design.pen` is not in the repository yet; `DESIGN.md` is the visual source
 
 `DESIGN.md` is the source of truth for colors, fonts, and layout.
@@ -54,29 +50,31 @@ This installs the root tools, the frontend packages, and the backend packages.
 
 ## How to run it
 
-Demo mode (frontend only, no backend):
-
-```bash
-make demo
-```
-
-If `make` is not installed, use `npm run demo` instead.
-
-Open http://localhost:5173.
-
-Owner app: open http://localhost:5173/#/admin and sign in with
-`demo@example.com` / `demo1234`.
-
-Full development (backend and frontend together):
+The app needs the API, so start both parts together:
 
 ```bash
 make dev
+```
+
+If `make` is not installed, use `npm run dev` instead.
+
+On the first run, create the tables and add the demo data:
+
+```bash
+make migrate
+make seed-local
 ```
 
 - Frontend: http://localhost:5173
 - Backend: http://localhost:8000
 - API docs: http://localhost:8000/docs
 - Health check: http://localhost:8000/api/health
+
+Vite forwards `/api` to `http://127.0.0.1:8000`, so the browser talks to the API
+without any CORS setup. Set `VITE_API_URL` only when the API lives somewhere else.
+
+Owner app: open http://localhost:5173/#/admin and sign in with
+`demo@example.com` / `demo1234`.
 
 ## Checks
 

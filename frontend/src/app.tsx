@@ -3,7 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { CartDrawer } from "./layout/CartDrawer";
 import { SiteLayout } from "./layout/SiteLayout";
 import { pathParts, useRoute } from "./lib/router";
-import { useSession } from "./lib/store";
+import { dismissMessage, startApp, useSession, useStatus } from "./lib/store";
 import { Dashboard } from "./screens/admin/Dashboard";
 import { Inventory } from "./screens/admin/Inventory";
 import { Login } from "./screens/admin/Login";
@@ -65,26 +65,60 @@ function adminRoute(parts: string[]) {
   return <Dashboard />;
 }
 
+function LoadingScreen() {
+  return (
+    <div class="app-loading" role="status">
+      <p class="eyebrow">BANELLA</p>
+      <p class="muted">Loading the bakery…</p>
+    </div>
+  );
+}
+
+function ApiBanner({ text }: { text: string }) {
+  return (
+    <div class="api-banner" role="alert">
+      <span>{text}</span>
+      <button class="api-banner-close" aria-label="Dismiss" onClick={dismissMessage}>
+        ×
+      </button>
+    </div>
+  );
+}
+
 export function App() {
   const route = useRoute();
   const parts = pathParts(route);
   const session = useSession();
+  const status = useStatus();
   const [cartOpen, setCartOpen] = useState(false);
+
+  useEffect(() => {
+    startApp();
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     setCartOpen(false);
   }, [route]);
 
+  if (status.loading) {
+    return <LoadingScreen />;
+  }
+
+  const banner = status.message ? <ApiBanner text={status.message} /> : null;
+
   if (parts[0] === "admin") {
-    if (!session) {
-      return <Login />;
-    }
-    return adminRoute(parts);
+    return (
+      <>
+        {banner}
+        {session ? adminRoute(parts) : <Login />}
+      </>
+    );
   }
 
   return (
     <>
+      {banner}
       <SiteLayout onOpenCart={() => setCartOpen(true)}>
         {customerRoute(parts)}
       </SiteLayout>

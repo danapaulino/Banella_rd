@@ -144,8 +144,8 @@ export function Products() {
               <Button
                 variant="danger"
                 data-testid="confirm-delete"
-                onClick={() => {
-                  deleteProduct(target.id);
+                onClick={async () => {
+                  await deleteProduct(target.id);
                   setPendingDelete(null);
                 }}
               >

@@ -71,7 +71,7 @@ export function Inventory() {
                       step="0.1"
                       value={item.stock}
                       aria-label={`${item.name} stock`}
-                      onInput={(event) =>
+                      onChange={(event) =>
                         setInventoryStock(item.id, Number(event.currentTarget.value))
                       }
                     />
@@ -93,7 +93,7 @@ export function Inventory() {
                     step="0.1"
                     value={item.lowAt}
                     aria-label={`${item.name} low threshold`}
-                    onInput={(event) =>
+                    onChange={(event) =>
                       setInventoryThreshold(item.id, Number(event.currentTarget.value))
                     }
                   />

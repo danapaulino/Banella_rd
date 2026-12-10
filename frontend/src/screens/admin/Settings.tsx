@@ -25,10 +25,12 @@ export function Settings() {
     >
       <form
         class="panel"
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
-          saveSettings(form);
-          setMessage("Settings saved.");
+          setMessage("");
+          if (await saveSettings(form)) {
+            setMessage("Settings saved.");
+          }
         }}
       >
         <div class="form-grid">
@@ -148,11 +150,12 @@ export function Settings() {
               <Button
                 variant="danger"
                 data-testid="confirm-reset"
-                onClick={() => {
-                  resetDemoData();
-                  setForm({ ...getDB().settings });
-                  setMessage("Demo data restored.");
+                onClick={async () => {
                   setConfirmReset(false);
+                  if (await resetDemoData()) {
+                    setForm({ ...getDB().settings });
+                    setMessage("Demo data restored.");
+                  }
                 }}
               >
                 Reset everything

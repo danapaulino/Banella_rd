@@ -3,7 +3,6 @@
   "private": true,
   "scripts": {
     "setup": "npm install && npm --prefix frontend install && uv --directory backend sync",
-    "demo": "npm --prefix frontend run dev",
     "dev": "concurrently -n api,web -c green,cyan \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "uv --directory backend run uvicorn app.main:app --reload --port 8000",
     "dev:web": "npm --prefix frontend run dev",

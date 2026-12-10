@@ -216,8 +216,8 @@ export function OrderDetail({ id }: { id: string }) {
               <Button
                 variant="danger"
                 data-testid="confirm-delete"
-                onClick={() => {
-                  deleteOrder(order.id);
+                onClick={async () => {
+                  await deleteOrder(order.id);
                   navigate("/admin/orders");
                 }}
               >

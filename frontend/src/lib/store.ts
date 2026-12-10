@@ -1,3 +1,5 @@
+/** The app data, loaded from the API and shared by every screen. */
+
 import { useEffect, useState } from "preact/hooks";
 
 import type {
@@ -10,14 +12,35 @@ import type {
   Product,
   Settings,
 } from "../types";
-import { createSeed } from "./seed";
+import { ApiError, api, setToken } from "./api";
 
-const DB_KEY = "banella.db.v1";
-const SESSION_KEY = "banella.session.v1";
+const SESSION_KEY = "banella.session.v2";
 const CART_KEY = "banella.cart.v1";
 
 export const DEMO_EMAIL = "demo@example.com";
 export const DEMO_PASSWORD = "demo1234";
+
+const EMPTY_DB: DB = {
+  products: [],
+  orders: [],
+  inventory: [],
+  slots: [],
+  settings: {
+    businessName: "",
+    tagline: "",
+    phone: "",
+    email: "",
+    address: "",
+    orderingOpen: false,
+    notice: "",
+    pickupNote: "",
+  },
+};
+
+interface Session {
+  token: string;
+  email: string;
+}
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -43,36 +66,59 @@ function writeJSON(key: string, value: unknown): void {
   }
 }
 
-let db: DB = readJSON<DB | null>(DB_KEY, null) ?? createSeed();
-writeJSON(DB_KEY, db);
-
-let session: string | null = readJSON<string | null>(SESSION_KEY, null);
+let db: DB = EMPTY_DB;
+let ready = false;
+let loading = true;
+let message = "";
+let session: Session | null = readJSON<Session | null>(SESSION_KEY, null);
 let cart: CartItem[] = readJSON<CartItem[]>(CART_KEY, []);
 
-function commit(next: DB): void {
-  db = next;
-  writeJSON(DB_KEY, db);
-  notify();
-}
-
-function uid(prefix: string): string {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-}
-
-function nextOrderCode(orders: Order[]): string {
-  const numbers = orders
-    .map((order) => Number(order.code.replace(/\D/g, "")))
-    .filter((value) => Number.isFinite(value));
-  const next = numbers.length > 0 ? Math.max(...numbers) + 1 : 1001;
-  return `BAN-${next}`;
-}
+setToken(session?.token ?? null);
 
 function persistCart(): void {
   writeJSON(CART_KEY, cart);
 }
 
-function persistSession(): void {
-  writeJSON(SESSION_KEY, session);
+function describe(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 401) {
+      session = null;
+      setToken(null);
+      writeJSON(SESSION_KEY, null);
+      return "Please sign in again.";
+    }
+    return error.message;
+  }
+  return error instanceof Error ? error.message : "Something went wrong.";
+}
+
+function remember(error: unknown): void {
+  message = describe(error);
+  notify();
+}
+
+export function dismissMessage(): void {
+  message = "";
+  notify();
+}
+
+/* --- Reading -------------------------------------------------------------- */
+
+export async function loadDB(): Promise<void> {
+  if (!ready) {
+    loading = true;
+    notify();
+  }
+  try {
+    db = await api.get<DB>("/db");
+    message = "";
+    ready = true;
+  } catch (error) {
+    remember(error);
+  } finally {
+    loading = false;
+    notify();
+  }
 }
 
 export function subscribe(listener: Listener): () => void {
@@ -91,58 +137,93 @@ export function getCart(): CartItem[] {
 }
 
 export function getSession(): string | null {
-  return session;
+  return session?.email ?? null;
 }
 
-export function login(email: string, password: string): boolean {
-  const ok =
-    email.trim().toLowerCase() === DEMO_EMAIL && password === DEMO_PASSWORD;
-  if (ok) {
-    session = DEMO_EMAIL;
-    persistSession();
+/* --- Login ---------------------------------------------------------------- */
+
+export async function login(email: string, password: string): Promise<boolean> {
+  try {
+    const result = await api.post<Session>("/auth/login", { email, password });
+    session = { token: result.token, email: result.email };
+    setToken(result.token);
+    writeJSON(SESSION_KEY, session);
+    message = "";
     notify();
+    return true;
+  } catch (error) {
+    message = describe(error);
+    notify();
+    return false;
   }
-  return ok;
 }
 
 export function logout(): void {
   session = null;
-  persistSession();
+  setToken(null);
+  writeJSON(SESSION_KEY, null);
   notify();
 }
 
+/* --- Products ------------------------------------------------------------- */
+
 export type ProductInput = Omit<Product, "id"> & { id?: string };
 
-export function saveProduct(input: ProductInput): string {
+export async function saveProduct(input: ProductInput): Promise<string> {
   const { id, ...rest } = input;
-  if (id) {
-    commit({
+  try {
+    if (id) {
+      const saved = await api.patch<Product>(`/products/${id}`, rest);
+      db = {
+        ...db,
+        products: db.products.map((product) =>
+          product.id === saved.id ? saved : product,
+        ),
+      };
+      notify();
+      return saved.id;
+    }
+    const created = await api.post<Product>("/products", rest);
+    db = { ...db, products: [created, ...db.products] };
+    notify();
+    return created.id;
+  } catch (error) {
+    remember(error);
+    return id ?? "";
+  }
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+  try {
+    await api.delete(`/products/${id}`);
+    cart = cart.filter((item) => item.productId !== id);
+    persistCart();
+    db = { ...db, products: db.products.filter((product) => product.id !== id) };
+    notify();
+  } catch (error) {
+    remember(error);
+  }
+}
+
+export async function setProductAvailable(
+  id: string,
+  available: boolean,
+): Promise<void> {
+  try {
+    const saved = await api.patch<Product>(`/products/${id}`, { available });
+    db = {
       ...db,
       products: db.products.map((product) =>
-        product.id === id ? { ...product, ...rest } : product,
+        product.id === saved.id ? saved : product,
       ),
-    });
-    return id;
+    };
+    notify();
+  } catch (error) {
+    remember(error);
   }
-  const product: Product = { ...rest, id: uid("p") };
-  commit({ ...db, products: [product, ...db.products] });
-  return product.id;
 }
 
-export function deleteProduct(id: string): void {
-  cart = cart.filter((item) => item.productId !== id);
-  persistCart();
-  commit({ ...db, products: db.products.filter((product) => product.id !== id) });
-}
-
-export function setProductAvailable(id: string, available: boolean): void {
-  commit({
-    ...db,
-    products: db.products.map((product) =>
-      product.id === id ? { ...product, available } : product,
-    ),
-  });
-}
+/* --- Orders --------------------------------------------------------------- */
 
 export interface OrderDraft {
   customer: string;
@@ -154,41 +235,47 @@ export interface OrderDraft {
   pickupTime: string;
 }
 
-export function createOrder(draft: OrderDraft): Order {
-  const total = draft.items.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const order: Order = {
-    id: uid("o"),
-    code: nextOrderCode(db.orders),
-    status: "new",
-    total: Math.round(total * 100) / 100,
-    createdAt: new Date().toISOString(),
-    ...draft,
-  };
-  commit({ ...db, orders: [order, ...db.orders] });
-  return order;
+export async function createOrder(draft: OrderDraft): Promise<Order | null> {
+  try {
+    const order = await api.post<Order>("/orders", draft);
+    db = { ...db, orders: [order, ...db.orders] };
+    notify();
+    void loadDB();
+    return order;
+  } catch (error) {
+    remember(error);
+    return null;
+  }
 }
 
-export function updateOrder(id: string, patch: Partial<Order>): void {
-  commit({
-    ...db,
-    orders: db.orders.map((order) => {
-      if (order.id !== id) {
-        return order;
-      }
-      const merged = { ...order, ...patch };
-      const total = merged.items.reduce((sum, item) => sum + item.price * item.qty, 0);
-      return { ...merged, total: Math.round(total * 100) / 100 };
-    }),
-  });
+export async function updateOrder(id: string, patch: Partial<Order>): Promise<void> {
+  try {
+    const saved = await api.patch<Order>(`/orders/${id}`, patch);
+    db = {
+      ...db,
+      orders: db.orders.map((order) => (order.id === saved.id ? saved : order)),
+    };
+    notify();
+  } catch (error) {
+    remember(error);
+  }
 }
 
-export function setOrderStatus(id: string, status: OrderStatus): void {
-  updateOrder(id, { status });
+export async function setOrderStatus(id: string, status: OrderStatus): Promise<void> {
+  await updateOrder(id, { status });
 }
 
-export function deleteOrder(id: string): void {
-  commit({ ...db, orders: db.orders.filter((order) => order.id !== id) });
+export async function deleteOrder(id: string): Promise<void> {
+  try {
+    await api.delete(`/orders/${id}`);
+    db = { ...db, orders: db.orders.filter((order) => order.id !== id) };
+    notify();
+  } catch (error) {
+    remember(error);
+  }
 }
+
+/* --- Inventory ------------------------------------------------------------ */
 
 export interface InventoryInput {
   id?: string;
@@ -198,74 +285,128 @@ export interface InventoryInput {
   lowAt: number;
 }
 
-export function saveInventory(input: InventoryInput): string {
+export async function saveInventory(input: InventoryInput): Promise<string> {
   const { id, ...rest } = input;
-  if (id) {
-    commit({
+  try {
+    if (id) {
+      const saved = await api.patch<InventoryItem>(`/inventory/${id}`, rest);
+      db = {
+        ...db,
+        inventory: db.inventory.map((item) => (item.id === saved.id ? saved : item)),
+      };
+      notify();
+      return saved.id;
+    }
+    const created = await api.post<InventoryItem>("/inventory", rest);
+    db = {
       ...db,
-      inventory: db.inventory.map((item) =>
-        item.id === id ? { ...item, ...rest } : item,
-      ),
-    });
-    return id;
+      inventory: [...db.inventory, created].sort((a, b) => a.name.localeCompare(b.name)),
+    };
+    notify();
+    return created.id;
+  } catch (error) {
+    remember(error);
+    return id ?? "";
   }
-  const item: InventoryItem = { ...rest, id: uid("i") };
-  commit({ ...db, inventory: [...db.inventory, item] });
-  return item.id;
 }
 
-export function deleteInventory(id: string): void {
-  commit({ ...db, inventory: db.inventory.filter((item) => item.id !== id) });
+export async function deleteInventory(id: string): Promise<void> {
+  try {
+    await api.delete(`/inventory/${id}`);
+    db = { ...db, inventory: db.inventory.filter((item) => item.id !== id) };
+    notify();
+  } catch (error) {
+    remember(error);
+  }
 }
 
-export function adjustInventory(id: string, delta: number): void {
-  commit({
-    ...db,
-    inventory: db.inventory.map((item) =>
-      item.id === id
-        ? { ...item, stock: Math.max(0, Math.round((item.stock + delta) * 100) / 100) }
-        : item,
-    ),
-  });
+export async function adjustInventory(id: string, delta: number): Promise<void> {
+  try {
+    const saved = await api.post<InventoryItem>(`/inventory/${id}/adjust`, { delta });
+    db = {
+      ...db,
+      inventory: db.inventory.map((item) => (item.id === saved.id ? saved : item)),
+    };
+    notify();
+  } catch (error) {
+    remember(error);
+  }
 }
 
-export function setInventoryStock(id: string, stock: number): void {
-  commit({
-    ...db,
-    inventory: db.inventory.map((item) =>
-      item.id === id ? { ...item, stock: Math.max(0, stock) } : item,
-    ),
-  });
+export async function setInventoryStock(id: string, stock: number): Promise<void> {
+  try {
+    const saved = await api.patch<InventoryItem>(`/inventory/${id}`, {
+      stock: Math.max(0, stock),
+    });
+    db = {
+      ...db,
+      inventory: db.inventory.map((item) => (item.id === saved.id ? saved : item)),
+    };
+    notify();
+  } catch (error) {
+    remember(error);
+  }
 }
 
-export function setInventoryThreshold(id: string, lowAt: number): void {
-  commit({
-    ...db,
-    inventory: db.inventory.map((item) =>
-      item.id === id ? { ...item, lowAt: Math.max(0, lowAt) } : item,
-    ),
-  });
+export async function setInventoryThreshold(id: string, lowAt: number): Promise<void> {
+  try {
+    const saved = await api.patch<InventoryItem>(`/inventory/${id}`, {
+      lowAt: Math.max(0, lowAt),
+    });
+    db = {
+      ...db,
+      inventory: db.inventory.map((item) => (item.id === saved.id ? saved : item)),
+    };
+    notify();
+  } catch (error) {
+    remember(error);
+  }
 }
 
-export function updateSlot(
+/* --- Pickup slots and settings -------------------------------------------- */
+
+export async function updateSlot(
   id: string,
   patch: Partial<Pick<PickupSlot, "capacity" | "closed" | "booked">>,
-): void {
-  commit({
-    ...db,
-    slots: db.slots.map((slot) => (slot.id === id ? { ...slot, ...patch } : slot)),
-  });
+): Promise<void> {
+  try {
+    const saved = await api.patch<PickupSlot>(`/slots/${id}`, patch);
+    db = {
+      ...db,
+      slots: db.slots.map((slot) => (slot.id === saved.id ? saved : slot)),
+    };
+    notify();
+  } catch (error) {
+    remember(error);
+  }
 }
 
-export function saveSettings(patch: Partial<Settings>): void {
-  commit({ ...db, settings: { ...db.settings, ...patch } });
+export async function saveSettings(patch: Partial<Settings>): Promise<boolean> {
+  try {
+    const saved = await api.patch<Settings>("/settings", patch);
+    db = { ...db, settings: saved };
+    notify();
+    return true;
+  } catch (error) {
+    remember(error);
+    return false;
+  }
 }
 
-export function resetDemoData(): void {
-  cart = [];
-  persistCart();
-  commit(createSeed());
+export async function resetDemoData(): Promise<boolean> {
+  try {
+    await api.post("/admin/reset");
+    cart = [];
+    persistCart();
+    await loadDB();
+    return true;
+  } catch (error) {
+    remember(error);
+    return false;
+  }
 }
+
+/* --- Basket --------------------------------------------------------------- */
 
 export function addToCart(productId: string, qty = 1): void {
   const product = db.products.find((item) => item.id === productId);
@@ -312,6 +453,8 @@ export function clearCart(): void {
   notify();
 }
 
+/* --- Hooks ---------------------------------------------------------------- */
+
 export function useDB(): DB {
   const [value, setValue] = useState(db);
   useEffect(() => subscribe(() => setValue(db)), []);
@@ -325,7 +468,26 @@ export function useCart(): CartItem[] {
 }
 
 export function useSession(): string | null {
-  const [value, setValue] = useState(session);
-  useEffect(() => subscribe(() => setValue(session)), []);
+  const [value, setValue] = useState(getSession());
+  useEffect(() => subscribe(() => setValue(getSession())), []);
   return value;
+}
+
+export function useStatus(): { loading: boolean; message: string } {
+  const [state, setState] = useState({ loading, message });
+  useEffect(
+    () => subscribe(() => setState({ loading, message })),
+    [],
+  );
+  return state;
+}
+
+let started = false;
+
+export function startApp(): void {
+  if (started) {
+    return;
+  }
+  started = true;
+  void loadDB();
 }

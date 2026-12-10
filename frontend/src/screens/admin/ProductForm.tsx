@@ -31,7 +31,7 @@ export function ProductForm({ id }: { id?: string }) {
     return <NotFound />;
   }
 
-  const submit = () => {
+  const submit = async () => {
     if (!name.trim()) {
       setError("Give the product a name.");
       return;
@@ -41,7 +41,8 @@ export function ProductForm({ id }: { id?: string }) {
       return;
     }
 
-    saveProduct({
+    setError("");
+    await saveProduct({
       id: existing?.id,
       name: name.trim(),
       category,
@@ -77,7 +78,7 @@ export function ProductForm({ id }: { id?: string }) {
         class="panel"
         onSubmit={(event) => {
           event.preventDefault();
-          submit();
+          void submit();
         }}
       >
         <div class="form-grid">
@@ -112,7 +113,7 @@ export function ProductForm({ id }: { id?: string }) {
               id="product-price"
               type="number"
               min="0"
-              step="0.5"
+              step="0.01"
               value={price}
               onInput={(event) => setPrice(Number(event.currentTarget.value))}
               data-testid="product-price"
@@ -224,8 +225,8 @@ export function ProductForm({ id }: { id?: string }) {
               <Button
                 variant="danger"
                 data-testid="confirm-delete"
-                onClick={() => {
-                  deleteProduct(existing.id);
+                onClick={async () => {
+                  await deleteProduct(existing.id);
                   navigate("/admin/products");
                 }}
               >

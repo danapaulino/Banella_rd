@@ -1,12 +1,9 @@
-.PHONY: install demo dev test lint build migrate seed seed-local
+.PHONY: install dev test lint build migrate seed seed-local
 
 install:
 	npm install
 	npm --prefix frontend install
 	uv --directory backend sync
-
-demo:
-	npm run demo
 
 dev:
 	npm run dev

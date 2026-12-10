@@ -16,6 +16,7 @@ export function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (session) {
@@ -35,9 +36,13 @@ export function Login() {
 
         <form
           class="stack"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
-            if (login(email, password)) {
+            setError("");
+            setBusy(true);
+            const ok = await login(email, password);
+            setBusy(false);
+            if (ok) {
               navigate("/admin");
             } else {
               setError("That email or password is not right.");
@@ -69,8 +74,8 @@ export function Login() {
 
           {error ? <p class="form-error">{error}</p> : null}
 
-          <Button type="submit" block data-testid="login-submit">
-            Sign in
+          <Button type="submit" block data-testid="login-submit" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
           </Button>
         </form>
 

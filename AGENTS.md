@@ -5,7 +5,6 @@ An app for a small home bakery. It keeps track of cakes and orders.
 ## Stack
 - Frontend: Preact + TypeScript + Vite in frontend/
 - Backend: FastAPI + SQLAlchemy + Alembic with uv in backend/
-- Demo mode: browser localStorage, no backend
 - Development: SQLite
 - Production: Neon Postgres, hosted on Vercel
 
