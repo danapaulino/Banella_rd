@@ -30,6 +30,7 @@ There is no backend yet; the `backend/` folder is still a skeleton.
 - [x] Basket and checkout save orders to `localStorage`
 - [x] Data survives a page refresh
 - [x] Mobile layouts
+- [x] Deployed to Vercel: <https://banella-rd.vercel.app>
 - [ ] `design.pen` is not in the repository yet; `DESIGN.md` is the visual source
 - [ ] Backend features and real persistence
 
@@ -84,6 +85,21 @@ make build
 
 On Windows without `make`, the same commands work as `npm run lint`,
 `npm run test`, and `npm run build`.
+
+## Deployment
+
+Live site: <https://banella-rd.vercel.app>
+
+- Vercel project: `banella-rd` (production deploys come from `.vercel` link info, which is git-ignored).
+- `vercel.json` at the repository root sets the install command, build command, and `frontend/dist` as the output folder.
+- The site uses hash routing, so it needs no SPA rewrite rule.
+- `.vercelignore` keeps the backend, secrets, and `node_modules` out of the upload.
+
+Deploy by hand:
+
+```bash
+vercel --prod
+```
 
 ## Environment variables
 

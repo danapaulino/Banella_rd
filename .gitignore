@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 .neon
+.vercel
 
 # Dependencies
 node_modules/

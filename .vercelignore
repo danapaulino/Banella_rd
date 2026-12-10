@@ -1,0 +1,16 @@
+# Never upload local secrets
+.env
+.env.*
+!.env.example
+.neon
+
+# Not needed for the frontend build
+backend/
+node_modules/
+**/node_modules/
+**/dist/
+**/__pycache__/
+.venv/
+**/.venv/
+*.db
+.git/
