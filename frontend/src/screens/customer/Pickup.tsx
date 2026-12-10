@@ -1,20 +1,19 @@
 import { dayLabel, timeLabel } from "../../lib/format";
+import { useT } from "../../lib/i18n";
 import { useDB } from "../../lib/store";
 
 export function Pickup() {
   const db = useDB();
+  const t = useT();
   const days = Array.from(new Set(db.slots.map((slot) => slot.day)));
 
   return (
     <>
       <section class="page-head">
         <div class="container narrow">
-          <p class="eyebrow">Order and pickup</p>
-          <h1>Simple, like it should be</h1>
-          <p class="lead">
-            Order online, then collect your bakes at the bakery door. This is
-            how it works.
-          </p>
+          <p class="eyebrow">{t("pickup.eyebrow")}</p>
+          <h1>{t("pickup.title")}</h1>
+          <p class="lead">{t("pickup.lead")}</p>
         </div>
       </section>
 
@@ -23,18 +22,18 @@ export function Pickup() {
           <div class="steps">
             <article class="step">
               <span class="step-number">1</span>
-              <h3>Choose your bakes</h3>
-              <p>Browse the menu and add what you like to your basket.</p>
+              <h3>{t("pickup.step1Title")}</h3>
+              <p>{t("pickup.step1Body")}</p>
             </article>
             <article class="step">
               <span class="step-number">2</span>
-              <h3>Pick a window</h3>
-              <p>Select a pickup day and time that suits you.</p>
+              <h3>{t("pickup.step2Title")}</h3>
+              <p>{t("pickup.step2Body")}</p>
             </article>
             <article class="step">
               <span class="step-number">3</span>
-              <h3>Collect and pay</h3>
-              <p>Pay at the door when you pick up your order.</p>
+              <h3>{t("pickup.step3Title")}</h3>
+              <p>{t("pickup.step3Body")}</p>
             </article>
           </div>
         </div>
@@ -43,11 +42,9 @@ export function Pickup() {
       <section class="section-tight">
         <div class="container split split-top">
           <div>
-            <p class="eyebrow">This week</p>
-            <h2>Pickup windows</h2>
-            <p class="muted">
-              Capacity is limited so every loaf is baked to order.
-            </p>
+            <p class="eyebrow">{t("pickup.thisWeek")}</p>
+            <h2>{t("pickup.windows")}</h2>
+            <p class="muted">{t("pickup.capacity")}</p>
             <div class="slot-list">
               {days.map((day) => {
                 const daySlots = db.slots.filter((slot) => slot.day === day);
@@ -63,12 +60,18 @@ export function Pickup() {
                               {timeLabel(slot.start)} – {timeLabel(slot.end)}
                             </span>
                             {slot.closed ? (
-                              <span class="badge badge-cancelled">Closed</span>
+                              <span class="badge badge-cancelled">
+                                {t("pickup.closed")}
+                              </span>
                             ) : full ? (
-                              <span class="badge badge-completed">Full</span>
+                              <span class="badge badge-completed">
+                                {t("pickup.full")}
+                              </span>
                             ) : (
                               <span class="badge badge-ready">
-                                {slot.capacity - slot.booked} left
+                                {t("pickup.left", {
+                                  count: slot.capacity - slot.booked,
+                                })}
                               </span>
                             )}
                           </li>
@@ -82,34 +85,35 @@ export function Pickup() {
           </div>
 
           <div class="panel">
-            <h3>The details</h3>
+            <h3>{t("pickup.details")}</h3>
             <dl class="detail-list">
               <div>
-                <dt>Where</dt>
+                <dt>{t("pickup.where")}</dt>
                 <dd>{db.settings.address}</dd>
               </div>
               <div>
-                <dt>Pickup note</dt>
+                <dt>{t("pickup.note")}</dt>
                 <dd>{db.settings.pickupNote}</dd>
               </div>
               <div>
-                <dt>Orders</dt>
-                <dd>{db.settings.orderingOpen ? "Open now" : "Paused"}</dd>
-              </div>
-              <div>
-                <dt>Changes</dt>
-                <dd>Message us at least 24 hours before pickup.</dd>
-              </div>
-              <div>
-                <dt>Allergens</dt>
+                <dt>{t("pickup.orders")}</dt>
                 <dd>
-                  Bakes are made in a kitchen that handles gluten, dairy, eggs,
-                  nuts, and sesame.
+                  {db.settings.orderingOpen
+                    ? t("pickup.openNow")
+                    : t("pickup.paused")}
                 </dd>
+              </div>
+              <div>
+                <dt>{t("pickup.changes")}</dt>
+                <dd>{t("pickup.changesBody")}</dd>
+              </div>
+              <div>
+                <dt>{t("pickup.allergens")}</dt>
+                <dd>{t("pickup.allergensBody")}</dd>
               </div>
             </dl>
             <a class="btn btn-primary btn-block" href="#/menu">
-              Start an order
+              {t("pickup.start")}
             </a>
           </div>
         </div>

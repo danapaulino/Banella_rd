@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import { EmptyState } from "../../components/EmptyState";
 import { StatusBadge } from "../../components/StatusBadge";
 import { dayLabel, money, timeLabel } from "../../lib/format";
+import { STATUS_KEYS, useT } from "../../lib/i18n";
 import { useDB } from "../../lib/store";
 import { ORDER_STATUSES, type OrderStatus } from "../../types";
 import { AdminLayout } from "../../layout/AdminLayout";
@@ -13,6 +14,7 @@ function itemsCount(items: Array<{ qty: number }>): number {
 
 export function Orders() {
   const db = useDB();
+  const t = useT();
   const [status, setStatus] = useState<OrderStatus | "all">("all");
   const [query, setQuery] = useState("");
 
@@ -30,50 +32,53 @@ export function Orders() {
     );
 
   return (
-    <AdminLayout title="Orders" subtitle="Every order, newest pickup first.">
+    <AdminLayout
+      title={t("admin.orders.title")}
+      subtitle={t("admin.orders.subtitle")}
+    >
       <div class="toolbar">
         <input
           class="search-input"
           type="search"
           value={query}
-          placeholder="Search by code, name, or email"
-          aria-label="Search orders"
+          placeholder={t("admin.orders.search")}
+          aria-label={t("admin.orders.searchLabel")}
           onInput={(event) => setQuery(event.currentTarget.value)}
           data-testid="orders-search"
         />
         <select
           class="select-compact"
           value={status}
-          aria-label="Filter orders by status"
+          aria-label={t("admin.orders.filterLabel")}
           onChange={(event) =>
             setStatus(event.currentTarget.value as OrderStatus | "all")
           }
           data-testid="orders-status"
         >
-          <option value="all">All statuses</option>
+          <option value="all">{t("admin.orders.allStatuses")}</option>
           {ORDER_STATUSES.map((value) => (
             <option key={value} value={value}>
-              {value.charAt(0).toUpperCase() + value.slice(1)}
+              {t(STATUS_KEYS[value])}
             </option>
           ))}
         </select>
       </div>
 
       {orders.length === 0 ? (
-        <EmptyState title="No orders match">
-          Try a different search or status filter.
+        <EmptyState title={t("admin.orders.emptyTitle")}>
+          {t("admin.orders.emptyBody")}
         </EmptyState>
       ) : (
         <div class="table-wrap" data-testid="orders-table">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Pickup</th>
-                <th class="align-right">Items</th>
-                <th>Status</th>
-                <th class="align-right">Total</th>
+                <th>{t("table.order")}</th>
+                <th>{t("table.customer")}</th>
+                <th>{t("table.pickup")}</th>
+                <th class="align-right">{t("table.items")}</th>
+                <th>{t("table.status")}</th>
+                <th class="align-right">{t("table.total")}</th>
                 <th />
               </tr>
             </thead>
@@ -98,7 +103,7 @@ export function Orders() {
                   <td class="align-right">{money(order.total)}</td>
                   <td class="align-right">
                     <a class="btn btn-secondary btn-sm" href={`#/admin/orders/${order.id}`}>
-                      View
+                      {t("table.view")}
                     </a>
                   </td>
                 </tr>

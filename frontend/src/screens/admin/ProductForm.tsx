@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
 import { Modal } from "../../components/Modal";
+import { CATEGORY_KEYS, useT } from "../../lib/i18n";
 import { navigate } from "../../lib/router";
 import { deleteProduct, saveProduct, useDB } from "../../lib/store";
 import { CATEGORIES, TINTS, type Category, type Tint } from "../../types";
@@ -11,6 +12,7 @@ import { NotFound } from "../NotFound";
 
 export function ProductForm({ id }: { id?: string }) {
   const db = useDB();
+  const t = useT();
   const existing = id ? db.products.find((product) => product.id === id) : undefined;
 
   const [name, setName] = useState(existing?.name ?? "");
@@ -33,11 +35,11 @@ export function ProductForm({ id }: { id?: string }) {
 
   const submit = async () => {
     if (!name.trim()) {
-      setError("Give the product a name.");
+      setError(t("admin.form.errName"));
       return;
     }
     if (price <= 0) {
-      setError("Price must be more than zero.");
+      setError(t("admin.form.errPrice"));
       return;
     }
 
@@ -63,15 +65,17 @@ export function ProductForm({ id }: { id?: string }) {
 
   return (
     <AdminLayout
-      title={existing ? "Edit product" : "New product"}
+      title={
+        existing ? t("admin.form.editTitle") : t("admin.form.newTitle")
+      }
       subtitle={
         existing
-          ? "Update what customers see on the menu."
-          : "Add a bake to the menu."
+          ? t("admin.form.editSubtitle")
+          : t("admin.form.newSubtitle")
       }
     >
       <a class="back-link" href="#/admin/products">
-        ← Back to products
+        {t("admin.form.back")}
       </a>
 
       <form
@@ -82,7 +86,7 @@ export function ProductForm({ id }: { id?: string }) {
         }}
       >
         <div class="form-grid">
-          <Field id="product-name" label="Name">
+          <Field id="product-name" label={t("admin.form.name")}>
             <input
               id="product-name"
               value={name}
@@ -92,7 +96,7 @@ export function ProductForm({ id }: { id?: string }) {
             />
           </Field>
 
-          <Field id="product-category" label="Category">
+          <Field id="product-category" label={t("admin.form.category")}>
             <select
               id="product-category"
               value={category}
@@ -102,13 +106,13 @@ export function ProductForm({ id }: { id?: string }) {
             >
               {CATEGORIES.map((value) => (
                 <option key={value} value={value}>
-                  {value}
+                  {t(CATEGORY_KEYS[value])}
                 </option>
               ))}
             </select>
           </Field>
 
-          <Field id="product-price" label="Price (USD)">
+          <Field id="product-price" label={t("admin.form.price")}>
             <input
               id="product-price"
               type="number"
@@ -120,7 +124,7 @@ export function ProductForm({ id }: { id?: string }) {
             />
           </Field>
 
-          <Field id="product-stock" label="Stock">
+          <Field id="product-stock" label={t("admin.form.stock")}>
             <input
               id="product-stock"
               type="number"
@@ -132,7 +136,7 @@ export function ProductForm({ id }: { id?: string }) {
             />
           </Field>
 
-          <Field id="product-tint" label="Artwork tint">
+          <Field id="product-tint" label={t("admin.form.tint")}>
             <select
               id="product-tint"
               value={tint}
@@ -148,8 +152,8 @@ export function ProductForm({ id }: { id?: string }) {
 
           <Field
             id="product-allergens"
-            label="Allergens"
-            hint="Separate with commas. Leave empty for none."
+            label={t("admin.form.allergens")}
+            hint={t("admin.form.allergensHint")}
           >
             <input
               id="product-allergens"
@@ -160,7 +164,7 @@ export function ProductForm({ id }: { id?: string }) {
           </Field>
         </div>
 
-        <Field id="product-description" label="Description">
+        <Field id="product-description" label={t("admin.form.description")}>
           <textarea
             id="product-description"
             rows={3}
@@ -177,7 +181,7 @@ export function ProductForm({ id }: { id?: string }) {
               checked={featured}
               onChange={(event) => setFeatured(event.currentTarget.checked)}
             />
-            Featured on the home page
+            {t("admin.form.featured")}
           </label>
           <label class="check">
             <input
@@ -185,7 +189,7 @@ export function ProductForm({ id }: { id?: string }) {
               checked={available}
               onChange={(event) => setAvailable(event.currentTarget.checked)}
             />
-            Available to order
+            {t("admin.form.available")}
           </label>
         </div>
 
@@ -193,10 +197,10 @@ export function ProductForm({ id }: { id?: string }) {
 
         <div class="form-actions">
           <Button type="submit" data-testid="product-save">
-            Save product
+            {t("admin.form.save")}
           </Button>
           <a class="btn btn-secondary" href="#/admin/products">
-            Cancel
+            {t("admin.form.cancel")}
           </a>
           {existing ? (
             <Button
@@ -204,7 +208,7 @@ export function ProductForm({ id }: { id?: string }) {
               variant="danger"
               onClick={() => setConfirmDelete(true)}
             >
-              Delete
+              {t("admin.form.delete")}
             </Button>
           ) : null}
         </div>
@@ -212,7 +216,7 @@ export function ProductForm({ id }: { id?: string }) {
 
       {existing && confirmDelete ? (
         <Modal
-          title="Delete this product?"
+          title={t("admin.products.deleteTitle")}
           onClose={() => setConfirmDelete(false)}
           actions={
             <>
@@ -220,7 +224,7 @@ export function ProductForm({ id }: { id?: string }) {
                 variant="secondary"
                 onClick={() => setConfirmDelete(false)}
               >
-                Keep product
+                {t("admin.products.keep")}
               </Button>
               <Button
                 variant="danger"
@@ -230,14 +234,12 @@ export function ProductForm({ id }: { id?: string }) {
                   navigate("/admin/products");
                 }}
               >
-                Delete product
+                {t("admin.products.deleteBtn")}
               </Button>
             </>
           }
         >
-          <p>
-            <strong>{existing.name}</strong> will be removed from the menu.
-          </p>
+          <p>{t("admin.form.deleteBody", { name: existing.name })}</p>
         </Modal>
       ) : null}
     </AdminLayout>

@@ -4,12 +4,14 @@ import { Button } from "../../components/Button";
 import { EmptyState } from "../../components/EmptyState";
 import { Modal } from "../../components/Modal";
 import { money } from "../../lib/format";
+import { CATEGORY_KEYS, useT } from "../../lib/i18n";
 import { deleteProduct, setProductAvailable, useDB } from "../../lib/store";
 import { CATEGORIES, type Category } from "../../types";
 import { AdminLayout } from "../../layout/AdminLayout";
 
 export function Products() {
   const db = useDB();
+  const t = useT();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "all">("all");
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
@@ -31,31 +33,31 @@ export function Products() {
 
   return (
     <AdminLayout
-      title="Products"
-      subtitle="What the bakery sells and what is on the shelf."
+      title={t("admin.products.title")}
+      subtitle={t("admin.products.subtitle")}
     >
       <div class="toolbar">
         <input
           class="search-input"
           type="search"
           value={query}
-          placeholder="Search products"
-          aria-label="Search products"
+          placeholder={t("admin.products.search")}
+          aria-label={t("admin.products.searchLabel")}
           onInput={(event) => setQuery(event.currentTarget.value)}
           data-testid="products-search"
         />
         <select
           class="select-compact"
           value={category}
-          aria-label="Filter products by category"
+          aria-label={t("admin.products.filterLabel")}
           onChange={(event) =>
             setCategory(event.currentTarget.value as Category | "all")
           }
         >
-          <option value="all">All categories</option>
+          <option value="all">{t("admin.products.allCategories")}</option>
           {CATEGORIES.map((value) => (
             <option key={value} value={value}>
-              {value}
+              {t(CATEGORY_KEYS[value])}
             </option>
           ))}
         </select>
@@ -64,24 +66,24 @@ export function Products() {
           href="#/admin/products/new"
           data-testid="add-product"
         >
-          Add product
+          {t("admin.products.add")}
         </a>
       </div>
 
       {products.length === 0 ? (
-        <EmptyState title="No products match">
-          Clear the filters or add a new product.
+        <EmptyState title={t("admin.products.emptyTitle")}>
+          {t("admin.products.emptyBody")}
         </EmptyState>
       ) : (
         <div class="table-wrap" data-testid="products-table">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Product</th>
-                <th>Category</th>
-                <th class="align-right">Price</th>
-                <th class="align-right">Stock</th>
-                <th>Status</th>
+                <th>{t("table.product")}</th>
+                <th>{t("table.category")}</th>
+                <th class="align-right">{t("table.price")}</th>
+                <th class="align-right">{t("table.stock")}</th>
+                <th>{t("table.status")}</th>
                 <th />
               </tr>
             </thead>
@@ -92,7 +94,7 @@ export function Products() {
                     <span class="cell-strong">{product.name}</span>
                     <span class="cell-muted">{product.description}</span>
                   </td>
-                  <td>{product.category}</td>
+                  <td>{t(CATEGORY_KEYS[product.category])}</td>
                   <td class="align-right">{money(product.price)}</td>
                   <td class="align-right">{product.stock}</td>
                   <td>
@@ -104,7 +106,9 @@ export function Products() {
                       }
                       data-testid="toggle-available"
                     >
-                      {product.available ? "Available" : "Hidden"}
+                      {product.available
+                        ? t("admin.products.available")
+                        : t("admin.products.hidden")}
                     </button>
                   </td>
                   <td class="align-right">
@@ -114,14 +118,14 @@ export function Products() {
                         href={`#/admin/products/${product.id}`}
                         data-testid="edit-product"
                       >
-                        Edit
+                        {t("admin.products.edit")}
                       </a>
                       <button
                         class="link-danger"
                         onClick={() => setPendingDelete(product.id)}
                         data-testid="delete-product"
                       >
-                        Delete
+                        {t("admin.products.delete")}
                       </button>
                     </div>
                   </td>
@@ -134,12 +138,12 @@ export function Products() {
 
       {target ? (
         <Modal
-          title="Delete this product?"
+          title={t("admin.products.deleteTitle")}
           onClose={() => setPendingDelete(null)}
           actions={
             <>
               <Button variant="secondary" onClick={() => setPendingDelete(null)}>
-                Keep product
+                {t("admin.products.keep")}
               </Button>
               <Button
                 variant="danger"
@@ -149,15 +153,12 @@ export function Products() {
                   setPendingDelete(null);
                 }}
               >
-                Delete product
+                {t("admin.products.deleteBtn")}
               </Button>
             </>
           }
         >
-          <p>
-            <strong>{target.name}</strong> will be removed from the menu and from
-            any open baskets.
-          </p>
+          <p>{t("admin.products.deleteBody", { name: target.name })}</p>
         </Modal>
       ) : null}
     </AdminLayout>

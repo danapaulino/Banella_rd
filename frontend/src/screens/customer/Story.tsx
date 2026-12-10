@@ -1,47 +1,34 @@
 import { Artwork } from "../../components/Artwork";
 import { Sprig } from "../../components/Sprig";
+import { useT } from "../../lib/i18n";
 
 export function Story() {
+  const t = useT();
+
   return (
     <>
       <section class="page-head">
         <div class="container narrow">
-          <p class="eyebrow">Our story</p>
-          <h1>A quiet bakery on Mill Lane</h1>
-          <p class="lead">
-            BANELLA began in 2026 with one starter, one oven, and a simple idea:
-            make bread slowly enough that it tastes like something.
-          </p>
+          <p class="eyebrow">{t("story.eyebrow")}</p>
+          <h1>{t("story.title")}</h1>
+          <p class="lead">{t("story.lead")}</p>
         </div>
       </section>
 
       <section class="section-tight">
         <div class="container split split-top">
           <div class="split-art">
-            <Artwork tint="rye" label="A seeded rye loaf cooling on a rack" />
+            <Artwork tint="rye" label={t("story.artRye")} />
           </div>
           <div class="prose">
-            <h2>The starter</h2>
-            <p>
-              Our starter lives in a ceramic jar by the window. We feed it every
-              morning and let it work overnight. That long ferment is what gives
-              the bread its gentle tang, open crumb, and crust that crackles as
-              it cools.
-            </p>
+            <h2>{t("story.starterTitle")}</h2>
+            <p>{t("story.starterBody")}</p>
 
-            <h2>The ingredients</h2>
-            <p>
-              Stone-milled flour, water, sea salt, and time. Sweet bakes use
-              cultured butter, real vanilla, and fruit from the market. We keep
-              the list short on purpose.
-            </p>
+            <h2>{t("story.ingredientsTitle")}</h2>
+            <p>{t("story.ingredientsBody")}</p>
 
-            <h2>The shop</h2>
-            <p>
-              We bake Thursday through Sunday and sell until the shelves are
-              empty. Orders are collected online and picked up at the bakery
-              door, where the brass bell is waiting.
-            </p>
+            <h2>{t("story.shopTitle")}</h2>
+            <p>{t("story.shopBody")}</p>
           </div>
         </div>
       </section>
@@ -49,12 +36,10 @@ export function Story() {
       <section class="section section-sage section-quiet">
         <Sprig className="quiet-sprig" />
         <div class="container narrow center">
-          <p class="eyebrow">Sourdough bread and more</p>
-          <h2>
-            Good bread is mostly patience. We are happy to wait.
-          </h2>
+          <p class="eyebrow">{t("home.eyebrow")}</p>
+          <h2>{t("story.quiet")}</h2>
           <a class="btn btn-secondary btn-on-dark" href="#/menu">
-            Explore the menu
+            {t("home.ctaMenu")}
           </a>
         </div>
       </section>

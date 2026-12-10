@@ -1,9 +1,11 @@
 import { dayLabel, formatLongDate, timeLabel } from "../../lib/format";
+import { useT } from "../../lib/i18n";
 import { updateSlot, useDB } from "../../lib/store";
 import { AdminLayout } from "../../layout/AdminLayout";
 
 export function Schedule() {
   const db = useDB();
+  const t = useT();
   const days = Array.from(new Set(db.slots.map((slot) => slot.day)));
 
   const setDay = (day: string, closed: boolean) => {
@@ -14,8 +16,8 @@ export function Schedule() {
 
   return (
     <AdminLayout
-      title="Schedule"
-      subtitle="Pickup windows and how many orders each one can hold."
+      title={t("admin.sch.title")}
+      subtitle={t("admin.sch.subtitle")}
     >
       <div class="schedule-list">
         {days.map((day) => {
@@ -32,7 +34,7 @@ export function Schedule() {
                   class="btn btn-secondary btn-sm"
                   onClick={() => setDay(day, !allClosed)}
                 >
-                  {allClosed ? "Open day" : "Close day"}
+                  {allClosed ? t("admin.sch.openDay") : t("admin.sch.closeDay")}
                 </button>
               </div>
 
@@ -40,10 +42,10 @@ export function Schedule() {
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Window</th>
-                      <th class="align-right">Booked</th>
-                      <th class="align-right">Capacity</th>
-                      <th>Status</th>
+                      <th>{t("table.window")}</th>
+                      <th class="align-right">{t("table.booked")}</th>
+                      <th class="align-right">{t("table.capacity")}</th>
+                      <th>{t("table.status")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -60,7 +62,10 @@ export function Schedule() {
                             min={slot.booked}
                             step="1"
                             value={slot.capacity}
-                            aria-label={`${day} ${slot.start} capacity`}
+                            aria-label={t("admin.sch.capacityLabel", {
+                              day,
+                              start: slot.start,
+                            })}
                             onInput={(event) =>
                               updateSlot(slot.id, {
                                 capacity: Math.max(
@@ -79,7 +84,7 @@ export function Schedule() {
                               updateSlot(slot.id, { closed: !slot.closed })
                             }
                           >
-                            {slot.closed ? "Closed" : "Open"}
+                            {slot.closed ? t("admin.sch.closed") : t("admin.sch.open")}
                           </button>
                         </td>
                       </tr>
@@ -92,10 +97,7 @@ export function Schedule() {
         })}
       </div>
 
-      <p class="muted">
-        Capacity cannot go below the number already booked. Closed windows are
-        hidden from customers at checkout.
-      </p>
+      <p class="muted">{t("admin.sch.note")}</p>
     </AdminLayout>
   );
 }

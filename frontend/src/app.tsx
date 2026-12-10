@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 
 import { CartDrawer } from "./layout/CartDrawer";
 import { SiteLayout } from "./layout/SiteLayout";
+import { useLang, useT } from "./lib/i18n";
 import { pathParts, useRoute } from "./lib/router";
 import { dismissMessage, startApp, useSession, useStatus } from "./lib/store";
 import { Dashboard } from "./screens/admin/Dashboard";
@@ -66,19 +67,25 @@ function adminRoute(parts: string[]) {
 }
 
 function LoadingScreen() {
+  const t = useT();
   return (
     <div class="app-loading" role="status">
       <p class="eyebrow">BANELLA</p>
-      <p class="muted">Loading the bakery…</p>
+      <p class="muted">{t("common.loading")}</p>
     </div>
   );
 }
 
 function ApiBanner({ text }: { text: string }) {
+  const t = useT();
   return (
     <div class="api-banner" role="alert">
       <span>{text}</span>
-      <button class="api-banner-close" aria-label="Dismiss" onClick={dismissMessage}>
+      <button
+        class="api-banner-close"
+        aria-label={t("common.dismiss")}
+        onClick={dismissMessage}
+      >
         ×
       </button>
     </div>
@@ -90,11 +97,16 @@ export function App() {
   const parts = pathParts(route);
   const session = useSession();
   const status = useStatus();
+  const lang = useLang();
   const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     startApp();
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     window.scrollTo(0, 0);

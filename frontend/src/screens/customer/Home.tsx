@@ -1,10 +1,12 @@
 import { Artwork } from "../../components/Artwork";
 import { ProductCard } from "../../components/ProductCard";
 import { Sprig } from "../../components/Sprig";
+import { useT } from "../../lib/i18n";
 import { useDB } from "../../lib/store";
 
 export function Home() {
   const db = useDB();
+  const t = useT();
   const featured = db.products
     .filter((product) => product.featured && product.available)
     .slice(0, 3);
@@ -14,22 +16,19 @@ export function Home() {
       <section class="hero">
         <Sprig className="hero-sprig" />
         <div class="container hero-inner">
-          <p class="eyebrow eyebrow-light">Sourdough bread and more</p>
+          <p class="eyebrow eyebrow-light">{t("home.eyebrow")}</p>
           <h1>
-            Baked slowly.
+            {t("home.title1")}
             <br />
-            Shared warmly.
+            {t("home.title2")}
           </h1>
-          <p class="hero-lead">
-            A small-batch bakery in Willow Creek. Long ferments, honest
-            ingredients, and bread worth the wait.
-          </p>
+          <p class="hero-lead">{t("home.lead")}</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#/menu">
-              Explore the menu
+              {t("home.ctaMenu")}
             </a>
             <a class="btn btn-secondary btn-on-dark" href="#/pickup">
-              How pickup works
+              {t("home.ctaPickup")}
             </a>
           </div>
         </div>
@@ -39,11 +38,11 @@ export function Home() {
         <div class="container">
           <div class="section-head">
             <div>
-              <p class="eyebrow">This week</p>
-              <h2>Featured bakes</h2>
+              <p class="eyebrow">{t("home.thisWeek")}</p>
+              <h2>{t("home.featured")}</h2>
             </div>
             <a class="link-arrow" href="#/menu">
-              See the full menu →
+              {t("home.seeAll")}
             </a>
           </div>
           <div class="product-grid">
@@ -57,18 +56,14 @@ export function Home() {
       <section class="section section-sage">
         <div class="container split">
           <div class="split-art">
-            <Artwork tint="wheat" label="A fresh sourdough loaf" />
+            <Artwork tint="wheat" label={t("home.artLoaf")} />
           </div>
           <div>
-            <p class="eyebrow">Our story</p>
-            <h2>Patience is an ingredient.</h2>
-            <p>
-              Every loaf starts the day before. We feed the starter, mix by
-              hand, and let time do the work. Nothing is rushed, and nothing is
-              wasted.
-            </p>
+            <p class="eyebrow">{t("home.storyEyebrow")}</p>
+            <h2>{t("home.storyTitle")}</h2>
+            <p>{t("home.storyBody")}</p>
             <a class="btn btn-secondary" href="#/story">
-              Read our story
+              {t("home.readStory")}
             </a>
           </div>
         </div>
@@ -78,29 +73,29 @@ export function Home() {
         <div class="container">
           <div class="section-head">
             <div>
-              <p class="eyebrow">Good to know</p>
-              <h2>Ordering and pickup</h2>
+              <p class="eyebrow">{t("home.goodToKnow")}</p>
+              <h2>{t("home.orderingTitle")}</h2>
             </div>
           </div>
           <div class="info-grid">
             <article class="info-card">
-              <h3>Order online</h3>
-              <p>Choose your bakes and a pickup window. Pay at the door.</p>
-              <a href="#/menu">Start an order →</a>
+              <h3>{t("home.orderOnline")}</h3>
+              <p>{t("home.orderOnlineBody")}</p>
+              <a href="#/menu">{t("home.startOrder")}</a>
             </article>
             <article class="info-card">
-              <h3>Pickup</h3>
+              <h3>{t("home.pickupTitle")}</h3>
               <p>{db.settings.pickupNote}</p>
-              <a href="#/pickup">Pickup details →</a>
+              <a href="#/pickup">{t("home.pickupDetails")}</a>
             </article>
             <article class="info-card">
-              <h3>Say hello</h3>
+              <h3>{t("home.sayHello")}</h3>
               <p>
                 {db.settings.phone}
                 <br />
                 {db.settings.email}
               </p>
-              <a href="#/contact">Contact us →</a>
+              <a href="#/contact">{t("home.contactUs")}</a>
             </article>
           </div>
         </div>

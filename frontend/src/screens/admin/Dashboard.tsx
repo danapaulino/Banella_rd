@@ -7,11 +7,13 @@ import {
   timeLabel,
   todayISO,
 } from "../../lib/format";
+import { useT } from "../../lib/i18n";
 import { useDB } from "../../lib/store";
 import { AdminLayout } from "../../layout/AdminLayout";
 
 export function Dashboard() {
   const db = useDB();
+  const t = useT();
   const today = todayISO();
 
   const todaysOrders = db.orders.filter(
@@ -31,29 +33,31 @@ export function Dashboard() {
 
   return (
     <AdminLayout
-      title="Dashboard"
-      subtitle={`${greeting()}. Here is today at the bakery.`}
+      title={t("admin.dash.title")}
+      subtitle={t("admin.dash.subtitle", { greeting: greeting() })}
     >
       <div class="stat-grid" data-testid="dashboard">
         <article class="stat-card">
-          <p class="stat-label">Today's orders</p>
+          <p class="stat-label">{t("admin.dash.todayOrders")}</p>
           <p class="stat-value">{todaysOrders.length}</p>
-          <p class="muted">{pickups.length} still to collect</p>
+          <p class="muted">
+            {t("admin.dash.toCollect", { count: pickups.length })}
+          </p>
         </article>
         <article class="stat-card">
-          <p class="stat-label">Today's revenue</p>
+          <p class="stat-label">{t("admin.dash.revenue")}</p>
           <p class="stat-value">{money(revenue)}</p>
-          <p class="muted">Paid at pickup</p>
+          <p class="muted">{t("admin.dash.paidAtPickup")}</p>
         </article>
         <article class="stat-card">
-          <p class="stat-label">Ready for pickup</p>
+          <p class="stat-label">{t("admin.dash.ready")}</p>
           <p class="stat-value">{ready}</p>
-          <p class="muted">Waiting on the shelf</p>
+          <p class="muted">{t("admin.dash.onShelf")}</p>
         </article>
         <article class="stat-card">
-          <p class="stat-label">Low stock</p>
+          <p class="stat-label">{t("admin.dash.lowStock")}</p>
           <p class="stat-value">{lowStock.length}</p>
-          <p class="muted">Ingredients to check</p>
+          <p class="muted">{t("admin.dash.toCheck")}</p>
         </article>
       </div>
 
@@ -61,15 +65,18 @@ export function Dashboard() {
         <div class="alert-row">
           {ready > 0 ? (
             <p class="notice notice-sage">
-              {ready} {ready === 1 ? "order is" : "orders are"} ready for
-              pickup. <a href="#/admin/orders">View orders →</a>
+              {t(ready === 1 ? "admin.dash.readyOne" : "admin.dash.readyMany", {
+                count: ready,
+              })}{" "}
+              <a href="#/admin/orders">{t("admin.dash.viewOrders")}</a>
             </p>
           ) : null}
           {lowStock.length > 0 ? (
             <p class="notice notice-warm">
-              {lowStock.length}{" "}
-              {lowStock.length === 1 ? "ingredient is" : "ingredients are"} low.{" "}
-              <a href="#/admin/inventory">Check inventory →</a>
+              {t(lowStock.length === 1 ? "admin.dash.lowOne" : "admin.dash.lowMany", {
+                count: lowStock.length,
+              })}{" "}
+              <a href="#/admin/inventory">{t("admin.dash.checkInventory")}</a>
             </p>
           ) : null}
         </div>
@@ -79,15 +86,15 @@ export function Dashboard() {
         <div class="panel-head">
           <div>
             <p class="eyebrow">{formatLongDate(today)}</p>
-            <h2>Today's pickups</h2>
+            <h2>{t("admin.dash.todayPickups")}</h2>
           </div>
           <a class="btn btn-secondary btn-sm" href="#/admin/orders">
-            All orders
+            {t("admin.dash.allOrders")}
           </a>
         </div>
 
         {pickups.length === 0 ? (
-          <p class="muted">No pickups left for today.</p>
+          <p class="muted">{t("admin.dash.noPickups")}</p>
         ) : (
           <ul class="pickup-list">
             {pickups.map((order) => (
@@ -110,19 +117,19 @@ export function Dashboard() {
       <section class="panel">
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Latest</p>
-            <h2>Recent orders</h2>
+            <p class="eyebrow">{t("admin.dash.latest")}</p>
+            <h2>{t("admin.dash.recent")}</h2>
           </div>
         </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Pickup</th>
-                <th>Status</th>
-                <th class="align-right">Total</th>
+                <th>{t("table.order")}</th>
+                <th>{t("table.customer")}</th>
+                <th>{t("table.pickup")}</th>
+                <th>{t("table.status")}</th>
+                <th class="align-right">{t("table.total")}</th>
               </tr>
             </thead>
             <tbody>
@@ -149,22 +156,22 @@ export function Dashboard() {
       <section class="panel">
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Shortcuts</p>
-            <h2>Quick actions</h2>
+            <p class="eyebrow">{t("admin.dash.shortcuts")}</p>
+            <h2>{t("admin.dash.quickActions")}</h2>
           </div>
         </div>
         <div class="quick-actions">
           <a class="btn btn-primary" href="#/admin/products/new">
-            Add product
+            {t("admin.dash.addProduct")}
           </a>
           <a class="btn btn-secondary" href="#/admin/orders">
-            Review orders
+            {t("admin.dash.reviewOrders")}
           </a>
           <a class="btn btn-secondary" href="#/admin/schedule">
-            Manage schedule
+            {t("admin.dash.manageSchedule")}
           </a>
           <a class="btn btn-secondary" href="#/admin/settings">
-            Store settings
+            {t("admin.dash.storeSettings")}
           </a>
         </div>
       </section>

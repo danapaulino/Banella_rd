@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { Brandmark } from "../../components/Brandmark";
 import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
+import { useT } from "../../lib/i18n";
 import { navigate } from "../../lib/router";
 import {
   DEMO_EMAIL,
@@ -13,6 +14,7 @@ import {
 
 export function Login() {
   const session = useSession();
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -27,12 +29,12 @@ export function Login() {
   return (
     <div class="login-page">
       <div class="login-card">
-        <a class="login-brand" href="#/" aria-label="BANELLA home">
+        <a class="login-brand" href="#/" aria-label={t("brand.home")}>
           <Brandmark />
         </a>
-        <p class="eyebrow">Owner app</p>
-        <h1>Sign in</h1>
-        <p class="muted">Manage orders, products, and pickups.</p>
+        <p class="eyebrow">{t("login.ownerApp")}</p>
+        <h1>{t("login.title")}</h1>
+        <p class="muted">{t("login.subtitle")}</p>
 
         <form
           class="stack"
@@ -45,11 +47,11 @@ export function Login() {
             if (ok) {
               navigate("/admin");
             } else {
-              setError("That email or password is not right.");
+              setError(t("login.error"));
             }
           }}
         >
-          <Field id="login-email" label="Email">
+          <Field id="login-email" label={t("login.email")}>
             <input
               id="login-email"
               type="email"
@@ -60,7 +62,7 @@ export function Login() {
               data-testid="login-email"
             />
           </Field>
-          <Field id="login-password" label="Password">
+          <Field id="login-password" label={t("login.password")}>
             <input
               id="login-password"
               type="password"
@@ -75,17 +77,17 @@ export function Login() {
           {error ? <p class="form-error">{error}</p> : null}
 
           <Button type="submit" block data-testid="login-submit" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? t("login.signingIn") : t("login.submit")}
           </Button>
         </form>
 
         <p class="login-hint">
-          Demo account: <strong>{DEMO_EMAIL}</strong> /{" "}
+          {t("login.hint")} <strong>{DEMO_EMAIL}</strong> /{" "}
           <strong>{DEMO_PASSWORD}</strong>
         </p>
 
         <a class="back-link" href="#/">
-          ← Back to the bakery
+          {t("login.back")}
         </a>
       </div>
     </div>

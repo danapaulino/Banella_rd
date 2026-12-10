@@ -10,6 +10,7 @@ import {
   timeLabel,
   todayISO,
 } from "../../lib/format";
+import { STATUS_KEYS, useT } from "../../lib/i18n";
 import { navigate } from "../../lib/router";
 import {
   deleteOrder,
@@ -24,6 +25,7 @@ const TIME_OPTIONS = ["09:00", "10:00", "11:00", "16:00", "17:00", "18:00"];
 
 export function OrderDetail({ id }: { id: string }) {
   const db = useDB();
+  const t = useT();
   const order = db.orders.find((item) => item.id === id);
   const [notes, setNotes] = useState(order?.notes ?? "");
   const [pickupDate, setPickupDate] = useState(order?.pickupDate ?? todayISO());
@@ -37,26 +39,31 @@ export function OrderDetail({ id }: { id: string }) {
 
   const nextAction =
     order.status === "new"
-      ? { label: "Confirm order", status: "confirmed" as const }
+      ? { label: t("admin.order.confirm"), status: "confirmed" as const }
       : order.status === "confirmed"
-        ? { label: "Mark ready", status: "ready" as const }
+        ? { label: t("admin.order.ready"), status: "ready" as const }
         : order.status === "ready"
-          ? { label: "Complete order", status: "completed" as const }
+          ? { label: t("admin.order.complete"), status: "completed" as const }
           : null;
 
   const canCancel = order.status !== "completed" && order.status !== "cancelled";
 
   return (
-    <AdminLayout title={order.code} subtitle={`Placed for ${order.customer}.`}>
+    <AdminLayout
+      title={order.code}
+      subtitle={t("admin.order.subtitle", { customer: order.customer })}
+    >
       <a class="back-link" href="#/admin/orders">
-        ← Back to orders
+        {t("admin.order.back")}
       </a>
 
       <div class="detail-head">
         <div>
           <StatusBadge status={order.status} />
           <p class="muted">
-            Created {new Date(order.createdAt).toLocaleDateString("en-US")}
+            {t("admin.order.created", {
+              date: new Date(order.createdAt).toLocaleDateString("es-ES"),
+            })}
           </p>
         </div>
         <div class="detail-head-actions">
@@ -64,7 +71,11 @@ export function OrderDetail({ id }: { id: string }) {
             <Button
               onClick={() => {
                 setOrderStatus(order.id, nextAction.status);
-                setMessage(`Order marked ${nextAction.status}.`);
+                setMessage(
+                  t("admin.order.marked", {
+                    status: t(STATUS_KEYS[nextAction.status]),
+                  }),
+                );
               }}
               data-testid="order-next-status"
             >
@@ -76,14 +87,14 @@ export function OrderDetail({ id }: { id: string }) {
               variant="secondary"
               onClick={() => {
                 setOrderStatus(order.id, "cancelled");
-                setMessage("Order cancelled.");
+                setMessage(t("admin.order.cancelledMsg"));
               }}
             >
-              Cancel order
+              {t("admin.order.cancel")}
             </Button>
           ) : null}
           <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-            Delete
+            {t("admin.order.delete")}
           </Button>
         </div>
       </div>
@@ -96,15 +107,15 @@ export function OrderDetail({ id }: { id: string }) {
 
       <div class="split split-top">
         <section class="panel">
-          <h2>Order</h2>
+          <h2>{t("admin.order.title")}</h2>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Item</th>
-                  <th class="align-right">Qty</th>
-                  <th class="align-right">Price</th>
-                  <th class="align-right">Subtotal</th>
+                  <th>{t("table.item")}</th>
+                  <th class="align-right">{t("table.qty")}</th>
+                  <th class="align-right">{t("table.price")}</th>
+                  <th class="align-right">{t("table.subtotal")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -120,7 +131,7 @@ export function OrderDetail({ id }: { id: string }) {
               <tfoot>
                 <tr>
                   <td colSpan={3} class="align-right">
-                    Total
+                    {t("table.total")}
                   </td>
                   <td class="align-right cell-strong">{money(order.total)}</td>
                 </tr>
@@ -129,7 +140,7 @@ export function OrderDetail({ id }: { id: string }) {
           </div>
 
           <div class="order-customer">
-            <h3>Customer</h3>
+            <h3>{t("admin.order.customer")}</h3>
             <p>{order.customer}</p>
             <p class="muted">{order.email}</p>
             <p class="muted">{order.phone}</p>
@@ -137,9 +148,9 @@ export function OrderDetail({ id }: { id: string }) {
         </section>
 
         <section class="panel">
-          <h2>Pickup and notes</h2>
+          <h2>{t("admin.order.pickupNotes")}</h2>
           <div class="form-row">
-            <Field id="order-date" label="Pickup date">
+            <Field id="order-date" label={t("admin.order.pickupDate")}>
               <input
                 id="order-date"
                 type="date"
@@ -147,7 +158,7 @@ export function OrderDetail({ id }: { id: string }) {
                 onInput={(event) => setPickupDate(event.currentTarget.value)}
               />
             </Field>
-            <Field id="order-time" label="Pickup time">
+            <Field id="order-time" label={t("admin.order.pickupTime")}>
               <select
                 id="order-time"
                 value={pickupTime}
@@ -166,18 +177,20 @@ export function OrderDetail({ id }: { id: string }) {
             size="sm"
             onClick={() => {
               updateOrder(order.id, { pickupDate, pickupTime });
-              setMessage("Pickup details saved.");
+              setMessage(t("admin.order.pickupSaved"));
             }}
           >
-            Save pickup
+            {t("admin.order.savePickup")}
           </Button>
 
           <p class="muted pickup-summary">
-            Current: {formatLongDate(order.pickupDate)} at{" "}
-            {timeLabel(order.pickupTime)}
+            {t("admin.order.current", {
+              date: formatLongDate(order.pickupDate),
+              time: timeLabel(order.pickupTime),
+            })}
           </p>
 
-          <Field id="order-notes" label="Notes">
+          <Field id="order-notes" label={t("admin.order.notes")}>
             <textarea
               id="order-notes"
               rows={4}
@@ -190,15 +203,15 @@ export function OrderDetail({ id }: { id: string }) {
             size="sm"
             onClick={() => {
               updateOrder(order.id, { notes });
-              setMessage("Notes saved.");
+              setMessage(t("admin.order.notesSaved"));
             }}
           >
-            Save notes
+            {t("admin.order.saveNotes")}
           </Button>
 
           {order.notes ? (
             <p class="muted pickup-summary">
-              Customer note: “{order.notes}”
+              {t("admin.order.customerNote", { note: order.notes })}
             </p>
           ) : null}
         </section>
@@ -206,12 +219,12 @@ export function OrderDetail({ id }: { id: string }) {
 
       {confirmDelete ? (
         <Modal
-          title="Delete this order?"
+          title={t("admin.order.deleteTitle")}
           onClose={() => setConfirmDelete(false)}
           actions={
             <>
               <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
-                Keep order
+                {t("admin.order.keep")}
               </Button>
               <Button
                 variant="danger"
@@ -221,14 +234,16 @@ export function OrderDetail({ id }: { id: string }) {
                   navigate("/admin/orders");
                 }}
               >
-                Delete order
+                {t("admin.order.deleteBtn")}
               </Button>
             </>
           }
         >
           <p>
-            This removes {order.code} for {order.customer}. It cannot be undone
-            in the demo.
+            {t("admin.order.deleteBody", {
+              code: order.code,
+              customer: order.customer,
+            })}
           </p>
         </Modal>
       ) : null}

@@ -371,6 +371,40 @@ button {
   gap: 10px;
 }
 
+/* Language switch */
+.lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--color-sage-100);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.lang-btn {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.lang-btn:hover {
+  color: var(--color-sage-700);
+}
+
+.lang-btn.is-active {
+  background: var(--color-sage-700);
+  color: var(--color-ivory);
+}
+
 .cart-count {
   display: inline-flex;
   align-items: center;

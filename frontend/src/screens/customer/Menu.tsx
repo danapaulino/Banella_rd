@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 
 import { EmptyState } from "../../components/EmptyState";
 import { ProductCard } from "../../components/ProductCard";
+import { CATEGORY_KEYS, useT } from "../../lib/i18n";
 import { useDB } from "../../lib/store";
 import { CATEGORIES, type Category } from "../../types";
 
@@ -9,6 +10,7 @@ const FILTERS: Array<Category | "All"> = ["All", ...CATEGORIES];
 
 export function Menu() {
   const db = useDB();
+  const t = useT();
   const [category, setCategory] = useState<Category | "All">("All");
   const [query, setQuery] = useState("");
 
@@ -23,23 +25,23 @@ export function Menu() {
     return inCategory && matches;
   });
 
+  const label = (item: Category | "All") =>
+    item === "All" ? t("category.all") : t(CATEGORY_KEYS[item]);
+
   return (
     <>
       <section class="page-head">
         <div class="container narrow">
-          <p class="eyebrow">The menu</p>
-          <h1>Fresh from the oven</h1>
-          <p class="lead">
-            Breads are baked in small batches. Availability changes with the
-            day, so the menu shows what is on the shelf right now.
-          </p>
+          <p class="eyebrow">{t("menu.eyebrow")}</p>
+          <h1>{t("menu.title")}</h1>
+          <p class="lead">{t("menu.lead")}</p>
         </div>
       </section>
 
       <section class="section-tight">
         <div class="container">
           <div class="menu-tools">
-            <div class="chips" role="group" aria-label="Filter by category">
+            <div class="chips" role="group" aria-label={t("menu.filter")}>
               {FILTERS.map((item) => (
                 <button
                   key={item}
@@ -48,7 +50,7 @@ export function Menu() {
                   onClick={() => setCategory(item)}
                   data-testid={`filter-${item.toLowerCase().replace(/\s+/g, "-")}`}
                 >
-                  {item}
+                  {label(item)}
                 </button>
               ))}
             </div>
@@ -56,16 +58,16 @@ export function Menu() {
               class="search-input"
               type="search"
               value={query}
-              placeholder="Search bakes"
-              aria-label="Search bakes"
+              placeholder={t("menu.search")}
+              aria-label={t("menu.search")}
               onInput={(event) => setQuery(event.currentTarget.value)}
               data-testid="menu-search"
             />
           </div>
 
           {results.length === 0 ? (
-            <EmptyState title="No bakes match that search">
-              Try another word or choose a different category.
+            <EmptyState title={t("menu.emptyTitle")}>
+              {t("menu.emptyBody")}
             </EmptyState>
           ) : (
             <div class="product-grid">

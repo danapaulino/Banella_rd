@@ -27,6 +27,7 @@ browser are saved in the database and show up in the owner app.
 - [x] Owner login: `demo@example.com` / `demo1234`
 - [x] Basket and checkout save orders through the API
 - [x] Mobile layouts
+- [x] Customer site in Spanish and English; owner app always in Spanish
 - [x] Deployed to Vercel: <https://banella-rd.vercel.app>
 - [x] Backend API: products, orders, inventory, pickup slots, settings, owner login
 - [x] Neon Postgres: tables migrated and seeded with demo data
@@ -75,6 +76,19 @@ without any CORS setup. Set `VITE_API_URL` only when the API lives somewhere els
 
 Owner app: open http://localhost:5173/#/admin and sign in with
 `demo@example.com` / `demo1234`.
+
+## Languages
+
+- Customers pick **ES** or **EN** with the switch in the header. The choice is
+  saved in the browser.
+- Spanish is the default for customers.
+- The owner app is always in Spanish. The customer switch does not change it.
+- All interface text lives in `frontend/src/lib/i18n.ts`.
+- Text typed by the owner (product names, descriptions, settings) is shown as
+  written. It is not translated.
+
+To add a new label, add the key to both `en` and `es` in
+`frontend/src/lib/i18n.ts`, then call `t("your.key")` in the component.
 
 ## Checks
 

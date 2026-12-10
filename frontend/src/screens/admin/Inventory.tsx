@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
 import { Modal } from "../../components/Modal";
+import { useT } from "../../lib/i18n";
 import {
   adjustInventory,
   deleteInventory,
@@ -15,6 +16,7 @@ import { AdminLayout } from "../../layout/AdminLayout";
 
 export function Inventory() {
   const db = useDB();
+  const t = useT();
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [unit, setUnit] = useState("kg");
@@ -30,13 +32,16 @@ export function Inventory() {
 
   return (
     <AdminLayout
-      title="Inventory"
-      subtitle={`${db.inventory.length} ingredients tracked, ${lowCount} low.`}
+      title={t("admin.inv.title")}
+      subtitle={t("admin.inv.subtitle", {
+        count: db.inventory.length,
+        low: lowCount,
+      })}
     >
       <div class="toolbar">
-        <span class="muted">Amounts are approximate and updated by hand.</span>
+        <span class="muted">{t("admin.inv.note")}</span>
         <Button onClick={() => setAdding(true)} data-testid="add-inventory">
-          Add ingredient
+          {t("admin.inv.add")}
         </Button>
       </div>
 
@@ -44,10 +49,10 @@ export function Inventory() {
         <table class="data-table">
           <thead>
             <tr>
-              <th>Ingredient</th>
-              <th class="align-right">Stock</th>
-              <th class="align-right">Low at</th>
-              <th>Status</th>
+              <th>{t("table.ingredient")}</th>
+              <th class="align-right">{t("table.stock")}</th>
+              <th class="align-right">{t("table.lowAt")}</th>
+              <th>{t("table.status")}</th>
               <th />
             </tr>
           </thead>
@@ -59,7 +64,7 @@ export function Inventory() {
                   <div class="stock-control">
                     <button
                       class="icon-btn"
-                      aria-label={`Reduce ${item.name}`}
+                      aria-label={t("admin.inv.reduce", { name: item.name })}
                       onClick={() => adjustInventory(item.id, -0.5)}
                     >
                       −
@@ -70,14 +75,14 @@ export function Inventory() {
                       min="0"
                       step="0.1"
                       value={item.stock}
-                      aria-label={`${item.name} stock`}
+                      aria-label={t("admin.inv.stockLabel", { name: item.name })}
                       onChange={(event) =>
                         setInventoryStock(item.id, Number(event.currentTarget.value))
                       }
                     />
                     <button
                       class="icon-btn"
-                      aria-label={`Increase ${item.name}`}
+                      aria-label={t("admin.inv.increase", { name: item.name })}
                       onClick={() => adjustInventory(item.id, 0.5)}
                     >
                       +
@@ -92,7 +97,7 @@ export function Inventory() {
                     min="0"
                     step="0.1"
                     value={item.lowAt}
-                    aria-label={`${item.name} low threshold`}
+                    aria-label={t("admin.inv.lowLabel", { name: item.name })}
                     onChange={(event) =>
                       setInventoryThreshold(item.id, Number(event.currentTarget.value))
                     }
@@ -100,9 +105,9 @@ export function Inventory() {
                 </td>
                 <td>
                   {item.stock <= item.lowAt ? (
-                    <span class="badge badge-cancelled">Low</span>
+                    <span class="badge badge-cancelled">{t("admin.inv.low")}</span>
                   ) : (
-                    <span class="badge badge-ready">OK</span>
+                    <span class="badge badge-ready">{t("admin.inv.ok")}</span>
                   )}
                 </td>
                 <td class="align-right">
@@ -110,7 +115,7 @@ export function Inventory() {
                     class="link-danger"
                     onClick={() => setPendingDelete(item.id)}
                   >
-                    Delete
+                    {t("admin.inv.delete")}
                   </button>
                 </td>
               </tr>
@@ -121,7 +126,7 @@ export function Inventory() {
 
       {adding ? (
         <Modal
-          title="Add ingredient"
+          title={t("admin.inv.addTitle")}
           onClose={() => {
             setAdding(false);
             setError("");
@@ -135,13 +140,13 @@ export function Inventory() {
                   setError("");
                 }}
               >
-                Cancel
+                {t("admin.form.cancel")}
               </Button>
               <Button
                 data-testid="inventory-save"
                 onClick={() => {
                   if (!name.trim()) {
-                    setError("Give the ingredient a name.");
+                    setError(t("admin.inv.errName"));
                     return;
                   }
                   saveInventory({
@@ -158,13 +163,13 @@ export function Inventory() {
                   setAdding(false);
                 }}
               >
-                Add ingredient
+                {t("admin.inv.add")}
               </Button>
             </>
           }
         >
           <div class="stack">
-            <Field id="inventory-name" label="Name">
+            <Field id="inventory-name" label={t("admin.inv.name")}>
               <input
                 id="inventory-name"
                 value={name}
@@ -174,7 +179,7 @@ export function Inventory() {
               />
             </Field>
             <div class="form-row">
-              <Field id="inventory-stock" label="Stock">
+              <Field id="inventory-stock" label={t("admin.inv.stock")}>
                 <input
                   id="inventory-stock"
                   type="number"
@@ -184,7 +189,7 @@ export function Inventory() {
                   onInput={(event) => setStock(Number(event.currentTarget.value))}
                 />
               </Field>
-              <Field id="inventory-unit" label="Unit">
+              <Field id="inventory-unit" label={t("admin.inv.unit")}>
                 <input
                   id="inventory-unit"
                   value={unit}
@@ -192,7 +197,7 @@ export function Inventory() {
                 />
               </Field>
             </div>
-            <Field id="inventory-low" label="Low warning at">
+            <Field id="inventory-low" label={t("admin.inv.lowWarning")}>
               <input
                 id="inventory-low"
                 type="number"
@@ -209,12 +214,12 @@ export function Inventory() {
 
       {target ? (
         <Modal
-          title="Delete this ingredient?"
+          title={t("admin.inv.deleteTitle")}
           onClose={() => setPendingDelete(null)}
           actions={
             <>
               <Button variant="secondary" onClick={() => setPendingDelete(null)}>
-                Keep ingredient
+                {t("admin.inv.keep")}
               </Button>
               <Button
                 variant="danger"
@@ -223,14 +228,12 @@ export function Inventory() {
                   setPendingDelete(null);
                 }}
               >
-                Delete ingredient
+                {t("admin.inv.deleteBtn")}
               </Button>
             </>
           }
         >
-          <p>
-            <strong>{target.name}</strong> will stop being tracked.
-          </p>
+          <p>{t("admin.inv.deleteBody", { name: target.name })}</p>
         </Modal>
       ) : null}
     </AdminLayout>

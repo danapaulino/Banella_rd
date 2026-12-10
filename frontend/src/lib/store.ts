@@ -13,6 +13,7 @@ import type {
   Settings,
 } from "../types";
 import { ApiError, api, setToken } from "./api";
+import { activeLang, translate } from "./i18n";
 
 const SESSION_KEY = "banella.session.v2";
 const CART_KEY = "banella.cart.v1";
@@ -80,16 +81,19 @@ function persistCart(): void {
 }
 
 function describe(error: unknown): string {
+  const lang = activeLang();
   if (error instanceof ApiError) {
     if (error.status === 401) {
       session = null;
       setToken(null);
       writeJSON(SESSION_KEY, null);
-      return "Please sign in again.";
+      return translate(lang, "store.signInAgain");
     }
     return error.message;
   }
-  return error instanceof Error ? error.message : "Something went wrong.";
+  return error instanceof Error
+    ? error.message
+    : translate(lang, "store.genericError");
 }
 
 function remember(error: unknown): void {

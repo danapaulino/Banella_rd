@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
 import { Modal } from "../../components/Modal";
+import { useT } from "../../lib/i18n";
 import { getDB, resetDemoData, saveSettings } from "../../lib/store";
 import type { Settings as SettingsModel } from "../../types";
 import { AdminLayout } from "../../layout/AdminLayout";
@@ -10,6 +11,7 @@ import { DEMO_EMAIL, DEMO_PASSWORD, useDB } from "../../lib/store";
 
 export function Settings() {
   const db = useDB();
+  const t = useT();
   const [form, setForm] = useState<SettingsModel>(() => ({ ...db.settings }));
   const [message, setMessage] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
@@ -20,8 +22,8 @@ export function Settings() {
 
   return (
     <AdminLayout
-      title="Settings"
-      subtitle="Business details and ordering rules."
+      title={t("admin.set.title")}
+      subtitle={t("admin.set.subtitle")}
     >
       <form
         class="panel"
@@ -29,33 +31,33 @@ export function Settings() {
           event.preventDefault();
           setMessage("");
           if (await saveSettings(form)) {
-            setMessage("Settings saved.");
+            setMessage(t("admin.set.saved"));
           }
         }}
       >
         <div class="form-grid">
-          <Field id="setting-name" label="Business name">
+          <Field id="setting-name" label={t("admin.set.businessName")}>
             <input
               id="setting-name"
               value={form.businessName}
               onInput={(event) => update({ businessName: event.currentTarget.value })}
             />
           </Field>
-          <Field id="setting-tagline" label="Tagline">
+          <Field id="setting-tagline" label={t("admin.set.tagline")}>
             <input
               id="setting-tagline"
               value={form.tagline}
               onInput={(event) => update({ tagline: event.currentTarget.value })}
             />
           </Field>
-          <Field id="setting-phone" label="Phone">
+          <Field id="setting-phone" label={t("admin.set.phone")}>
             <input
               id="setting-phone"
               value={form.phone}
               onInput={(event) => update({ phone: event.currentTarget.value })}
             />
           </Field>
-          <Field id="setting-email" label="Email">
+          <Field id="setting-email" label={t("admin.set.email")}>
             <input
               id="setting-email"
               type="email"
@@ -65,7 +67,7 @@ export function Settings() {
           </Field>
         </div>
 
-        <Field id="setting-address" label="Address">
+        <Field id="setting-address" label={t("admin.set.address")}>
           <input
             id="setting-address"
             value={form.address}
@@ -73,7 +75,7 @@ export function Settings() {
           />
         </Field>
 
-        <Field id="setting-notice" label="Homepage notice">
+        <Field id="setting-notice" label={t("admin.set.notice")}>
           <input
             id="setting-notice"
             value={form.notice}
@@ -82,7 +84,7 @@ export function Settings() {
           />
         </Field>
 
-        <Field id="setting-pickup" label="Pickup note">
+        <Field id="setting-pickup" label={t("admin.set.pickupNote")}>
           <textarea
             id="setting-pickup"
             rows={2}
@@ -99,7 +101,7 @@ export function Settings() {
               update({ orderingOpen: event.currentTarget.checked })
             }
           />
-          Ordering is open on the customer site
+          {t("admin.set.orderingOpen")}
         </label>
 
         {message ? (
@@ -110,42 +112,40 @@ export function Settings() {
 
         <div class="form-actions">
           <Button type="submit" data-testid="settings-save">
-            Save settings
+            {t("admin.set.save")}
           </Button>
         </div>
       </form>
 
       <section class="panel">
-        <h2>Demo account</h2>
+        <h2>{t("admin.set.demoTitle")}</h2>
         <p class="muted">
-          Sign in with <strong>{DEMO_EMAIL}</strong> and{" "}
-          <strong>{DEMO_PASSWORD}</strong>. This is fake data for learning.
+          {t("admin.set.demoSignIn")} <strong>{DEMO_EMAIL}</strong>{" "}
+          {t("admin.set.demoAnd")} <strong>{DEMO_PASSWORD}</strong>
+          {t("admin.set.demoTail")}
         </p>
       </section>
 
       <section class="panel panel-warm">
-        <h2>Reset demo data</h2>
-        <p class="muted">
-          Restore the original products, orders, inventory, and pickup windows.
-          This also empties the basket.
-        </p>
+        <h2>{t("admin.set.resetTitle")}</h2>
+        <p class="muted">{t("admin.set.resetBody")}</p>
         <Button
           variant="danger"
           onClick={() => setConfirmReset(true)}
           data-testid="reset-data"
         >
-          Reset demo data
+          {t("admin.set.resetBtn")}
         </Button>
       </section>
 
       {confirmReset ? (
         <Modal
-          title="Reset all demo data?"
+          title={t("admin.set.resetConfirmTitle")}
           onClose={() => setConfirmReset(false)}
           actions={
             <>
               <Button variant="secondary" onClick={() => setConfirmReset(false)}>
-                Keep my data
+                {t("admin.set.keep")}
               </Button>
               <Button
                 variant="danger"
@@ -154,19 +154,16 @@ export function Settings() {
                   setConfirmReset(false);
                   if (await resetDemoData()) {
                     setForm({ ...getDB().settings });
-                    setMessage("Demo data restored.");
+                    setMessage(t("admin.set.restored"));
                   }
                 }}
               >
-                Reset everything
+                {t("admin.set.resetConfirmBtn")}
               </Button>
             </>
           }
         >
-          <p>
-            Every change you made in the demo will be replaced with the original
-            sample data.
-          </p>
+          <p>{t("admin.set.resetConfirmBody")}</p>
         </Modal>
       ) : null}
     </AdminLayout>

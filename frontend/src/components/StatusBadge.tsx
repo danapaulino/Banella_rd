@@ -1,13 +1,7 @@
 import type { OrderStatus } from "../types";
-
-const LABELS: Record<OrderStatus, string> = {
-  new: "New",
-  confirmed: "Confirmed",
-  ready: "Ready",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
+import { STATUS_KEYS, useT } from "../lib/i18n";
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
-  return <span class={`badge badge-${status}`}>{LABELS[status]}</span>;
+  const t = useT();
+  return <span class={`badge badge-${status}`}>{t(STATUS_KEYS[status])}</span>;
 }

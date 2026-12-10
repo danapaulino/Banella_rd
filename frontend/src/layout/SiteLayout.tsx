@@ -2,8 +2,22 @@ import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 
 import { Brandmark } from "../components/Brandmark";
+import { useLang, useT, setLang, type Lang, type TKey } from "../lib/i18n";
 import { useRoute } from "../lib/router";
 import { useCart, useDB } from "../lib/store";
+
+const LANGS: Array<{ value: Lang; label: string }> = [
+  { value: "es", label: "ES" },
+  { value: "en", label: "EN" },
+];
+
+const NAV: Array<{ path: string; label: TKey; testid: string }> = [
+  { path: "/", label: "nav.home", testid: "nav-home" },
+  { path: "/menu", label: "nav.menu", testid: "nav-menu" },
+  { path: "/story", label: "nav.story", testid: "nav-story" },
+  { path: "/pickup", label: "nav.pickup", testid: "nav-pickup" },
+  { path: "/contact", label: "nav.contact", testid: "nav-contact" },
+];
 
 export function SiteLayout({
   children,
@@ -16,6 +30,8 @@ export function SiteLayout({
   const route = useRoute();
   const cart = useCart();
   const db = useDB();
+  const t = useT();
+  const lang = useLang();
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
 
   const isActive = (path: string) =>
@@ -25,18 +41,12 @@ export function SiteLayout({
     <div class="site">
       <header class="site-header">
         <div class="container header-inner">
-          <a class="brand-link" href="#/" aria-label="BANELLA home">
+          <a class="brand-link" href="#/" aria-label={t("brand.home")}>
             <Brandmark />
           </a>
 
-          <nav class={`site-nav${menuOpen ? " is-open" : ""}`} aria-label="Main">
-            {[
-              { path: "/", label: "Home", testid: "nav-home" },
-              { path: "/menu", label: "Menu", testid: "nav-menu" },
-              { path: "/story", label: "Our story", testid: "nav-story" },
-              { path: "/pickup", label: "Pickup", testid: "nav-pickup" },
-              { path: "/contact", label: "Contact", testid: "nav-contact" },
-            ].map((item) => (
+          <nav class={`site-nav${menuOpen ? " is-open" : ""}`} aria-label={t("nav.main")}>
+            {NAV.map((item) => (
               <a
                 key={item.path}
                 href={`#${item.path}`}
@@ -44,7 +54,7 @@ export function SiteLayout({
                 data-testid={item.testid}
                 onClick={() => setMenuOpen(false)}
               >
-                {item.label}
+                {t(item.label)}
               </a>
             ))}
             <a
@@ -53,23 +63,37 @@ export function SiteLayout({
               data-testid="nav-owner"
               onClick={() => setMenuOpen(false)}
             >
-              Owner
+              {t("nav.owner")}
             </a>
           </nav>
 
           <div class="header-actions">
+            <div class="lang-switch" role="group" aria-label={t("nav.language")}>
+              {LANGS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  class={`lang-btn${lang === item.value ? " is-active" : ""}`}
+                  aria-pressed={lang === item.value}
+                  onClick={() => setLang(item.value)}
+                  data-testid={`lang-${item.value}`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
             <button
               class="btn btn-primary"
               onClick={onOpenCart}
               data-testid="cart-open"
             >
-              Order
+              {t("nav.cart")}
               {count > 0 ? <span class="cart-count">{count}</span> : null}
             </button>
             <button
               class="icon-btn nav-toggle"
               aria-expanded={menuOpen}
-              aria-label="Toggle navigation"
+              aria-label={t("nav.toggle")}
               onClick={() => setMenuOpen((value) => !value)}
             >
               ☰
@@ -87,29 +111,29 @@ export function SiteLayout({
             <p>{db.settings.tagline}</p>
           </div>
           <div class="footer-col">
-            <h3>Explore</h3>
-            <a href="#/menu">Menu</a>
-            <a href="#/story">Our story</a>
-            <a href="#/pickup">Pickup</a>
-            <a href="#/contact">Contact</a>
+            <h3>{t("footer.explore")}</h3>
+            <a href="#/menu">{t("nav.menu")}</a>
+            <a href="#/story">{t("nav.story")}</a>
+            <a href="#/pickup">{t("nav.pickup")}</a>
+            <a href="#/contact">{t("nav.contact")}</a>
           </div>
           <div class="footer-col">
-            <h3>Visit</h3>
+            <h3>{t("footer.visit")}</h3>
             <p>{db.settings.address}</p>
             <p>{db.settings.phone}</p>
             <p>{db.settings.email}</p>
           </div>
           <div class="footer-col">
-            <h3>Owner</h3>
-            <a href="#/admin">Owner sign in</a>
-            <span class="muted">Demo data for learning.</span>
+            <h3>{t("footer.owner")}</h3>
+            <a href="#/admin">{t("footer.ownerSignIn")}</a>
+            <span class="muted">{t("footer.demo")}</span>
           </div>
         </div>
         <div class="container footer-bottom">
           <span>
             © {new Date().getFullYear()} {db.settings.businessName}
           </span>
-          <span>Sourdough bread and more</span>
+          <span>{t("footer.descriptor")}</span>
         </div>
       </footer>
     </div>

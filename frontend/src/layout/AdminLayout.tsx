@@ -3,16 +3,17 @@ import { useState } from "preact/hooks";
 
 import { Brandmark } from "../components/Brandmark";
 import { formatDate, todayISO } from "../lib/format";
+import { useT, type TKey } from "../lib/i18n";
 import { navigate, useRoute } from "../lib/router";
 import { logout } from "../lib/store";
 
-const NAV = [
-  { href: "/admin", label: "Dashboard", testid: "admin-nav-dashboard" },
-  { href: "/admin/orders", label: "Orders", testid: "admin-nav-orders" },
-  { href: "/admin/products", label: "Products", testid: "admin-nav-products" },
-  { href: "/admin/inventory", label: "Inventory", testid: "admin-nav-inventory" },
-  { href: "/admin/schedule", label: "Schedule", testid: "admin-nav-schedule" },
-  { href: "/admin/settings", label: "Settings", testid: "admin-nav-settings" },
+const NAV: Array<{ href: string; label: TKey; testid: string }> = [
+  { href: "/admin", label: "admin.nav.dashboard", testid: "admin-nav-dashboard" },
+  { href: "/admin/orders", label: "admin.nav.orders", testid: "admin-nav-orders" },
+  { href: "/admin/products", label: "admin.nav.products", testid: "admin-nav-products" },
+  { href: "/admin/inventory", label: "admin.nav.inventory", testid: "admin-nav-inventory" },
+  { href: "/admin/schedule", label: "admin.nav.schedule", testid: "admin-nav-schedule" },
+  { href: "/admin/settings", label: "admin.nav.settings", testid: "admin-nav-settings" },
 ];
 
 export function AdminLayout({
@@ -26,6 +27,7 @@ export function AdminLayout({
 }) {
   const [navOpen, setNavOpen] = useState(false);
   const route = useRoute();
+  const t = useT();
 
   const isActive = (href: string) =>
     href === "/admin" ? route === "/admin" : route.startsWith(href);
@@ -42,11 +44,11 @@ export function AdminLayout({
           <Brandmark compact />
           <span class="admin-brand-text">
             BANELLA
-            <small>Owner</small>
+            <small>{t("nav.owner")}</small>
           </span>
         </a>
 
-        <nav class="admin-nav" aria-label="Owner app">
+        <nav class="admin-nav" aria-label={t("admin.nav.label")}>
           {NAV.map((item) => (
             <a
               key={item.href}
@@ -55,17 +57,17 @@ export function AdminLayout({
               data-testid={item.testid}
               onClick={() => setNavOpen(false)}
             >
-              {item.label}
+              {t(item.label)}
             </a>
           ))}
         </nav>
 
         <div class="admin-sidebar-foot">
           <a class="btn btn-secondary btn-block" href="#/">
-            View site
+            {t("admin.viewSite")}
           </a>
           <button class="btn btn-tertiary btn-block" onClick={signOut}>
-            Sign out
+            {t("admin.signOut")}
           </button>
         </div>
       </aside>
@@ -75,13 +77,13 @@ export function AdminLayout({
           <button
             class="icon-btn admin-nav-toggle"
             aria-expanded={navOpen}
-            aria-label="Toggle owner navigation"
+            aria-label={t("admin.toggleNav")}
             onClick={() => setNavOpen((value) => !value)}
           >
             ☰
           </button>
           <div class="admin-heading">
-            <p class="eyebrow">Owner app</p>
+            <p class="eyebrow">{t("admin.ownerApp")}</p>
             <h1>{title}</h1>
             {subtitle ? <p class="muted">{subtitle}</p> : null}
           </div>
