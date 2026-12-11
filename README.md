@@ -142,7 +142,8 @@ run locally at <http://localhost:8000/docs>.
 token comes from `/api/auth/login`.
 
 Prices are always read from the database, so a customer cannot send their own
-price. Placing an order also lowers the product stock and books a pickup slot.
+price. All prices are in Dominican pesos (DOP) and are shown as `RD$`.
+Placing an order also lowers the product stock and books a pickup slot.
 
 ## Deployment
 

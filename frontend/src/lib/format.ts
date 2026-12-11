@@ -1,13 +1,15 @@
 import { activeLang, translate } from "./i18n";
 
-const CURRENCY = "USD";
+const CURRENCY = "DOP";
 
 function locale(): string {
   return activeLang() === "es" ? "es-ES" : "en-US";
 }
 
 export function money(value: number): string {
-  return new Intl.NumberFormat(locale(), {
+  // Prices are in Dominican pesos, so the money format is always Dominican:
+  // RD$1,234.56 in both languages.
+  return new Intl.NumberFormat("es-DO", {
     style: "currency",
     currency: CURRENCY,
   }).format(value);
