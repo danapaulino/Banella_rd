@@ -42,7 +42,7 @@ const en = {
   "home.title1": "Baked slowly.",
   "home.title2": "Shared warmly.",
   "home.lead":
-    "A small-batch bakery in Willow Creek. Long ferments, honest ingredients, and bread worth the wait.",
+    "A home bakery made with love for artisan bread. Every loaf is born from sourdough starter, patience, and many hours of dedication, to reach your home.",
   "home.ctaMenu": "Explore the menu",
   "home.ctaPickup": "How pickup works",
   "home.thisWeek": "This week",
@@ -484,7 +484,7 @@ const es: Record<TKey, string> = {
   "home.title1": "Horneado despacio.",
   "home.title2": "Compartido con calidez.",
   "home.lead":
-    "Una panadería de lotes pequeños en Willow Creek. Fermentaciones largas, ingredientes honestos y pan que vale la pena esperar.",
+    "Una panadería hecha en casa, con amor por el pan artesanal. Cada pan nace de la masa madre, la paciencia y muchas horas de dedicación, para llegar a tu hogar.",
   "home.ctaMenu": "Ver el menú",
   "home.ctaPickup": "Cómo funciona la recogida",
   "home.thisWeek": "Esta semana",
