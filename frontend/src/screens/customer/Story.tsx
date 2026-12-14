@@ -21,14 +21,9 @@ export function Story() {
             <Artwork tint="rye" label={t("story.artRye")} />
           </div>
           <div class="prose">
-            <h2>{t("story.starterTitle")}</h2>
-            <p>{t("story.starterBody")}</p>
-
-            <h2>{t("story.ingredientsTitle")}</h2>
-            <p>{t("story.ingredientsBody")}</p>
-
-            <h2>{t("story.shopTitle")}</h2>
-            <p>{t("story.shopBody")}</p>
+            <p>{t("story.paragraph2")}</p>
+            <p>{t("story.paragraph3")}</p>
+            <p>{t("story.paragraph4")}</p>
           </div>
         </div>
       </section>
@@ -37,8 +32,7 @@ export function Story() {
         <Sprig className="quiet-sprig" />
         <div class="container narrow center">
           <p class="eyebrow">{t("home.eyebrow")}</p>
-          <h2>{t("story.quiet")}</h2>
-          <a class="btn btn-secondary btn-on-dark" href="#/menu">
+          <a class="btn btn-secondary" href="#/menu">
             {t("home.ctaMenu")}
           </a>
         </div>

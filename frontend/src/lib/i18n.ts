@@ -104,19 +104,15 @@ const en = {
 
   /* Story */
   "story.eyebrow": "Our story",
-  "story.title": "A quiet bakery on Mill Lane",
+  "story.title": "How was Banella born? 🤎",
   "story.lead":
-    "BANELLA began in 2026 with one starter, one oven, and a simple idea: make bread slowly enough that it tastes like something.",
-  "story.starterTitle": "The starter",
-  "story.starterBody":
-    "Our starter lives in a ceramic jar by the window. We feed it every morning and let it work overnight. That long ferment is what gives the bread its gentle tang, open crumb, and crust that crackles as it cools.",
-  "story.ingredientsTitle": "The ingredients",
-  "story.ingredientsBody":
-    "Stone-milled flour, water, sea salt, and time. Sweet bakes use cultured butter, real vanilla, and fruit from the market. We keep the list short on purpose.",
-  "story.shopTitle": "The shop",
-  "story.shopBody":
-    "We bake Thursday through Sunday and sell until the shelves are empty. Orders are collected online and picked up at the bakery door, where the brass bell is waiting.",
-  "story.quiet": "Good bread is mostly patience. We are happy to wait.",
+    "Banella began with the desire to start a business, to find something that kept me busy and, at the same time, allowed me to create something of my own.",
+  "story.paragraph2":
+    "What started as a restlessness and a wish to do something different slowly became a passion for artisan bread. Among flour, water, sourdough starter, and many hours of dedication, I discovered the satisfaction of making something with my own hands.",
+  "story.paragraph3":
+    "Today, Banella is much more than a business: it is a project made with love, patience, and dedication, growing with every loaf that reaches your home.",
+  "story.paragraph4":
+    "And even though the road continues, it fills me with joy to know that it all began with the simple wish to try. 🤎",
   "story.artRye": "A seeded rye loaf cooling on a rack",
 
   /* Pickup */
@@ -546,19 +542,15 @@ const es: Record<TKey, string> = {
   "detail.more": "Más {category}",
 
   "story.eyebrow": "Nuestra historia",
-  "story.title": "Una panadería tranquila en Mill Lane",
+  "story.title": "¿Cómo nace Banella? 🤎",
   "story.lead":
-    "BANELLA nació en 2026 con una masa madre, un horno y una idea simple: hacer pan con la lentitud suficiente para que sepa a algo.",
-  "story.starterTitle": "La masa madre",
-  "story.starterBody":
-    "Nuestra masa madre vive en un tarro de cerámica junto a la ventana. La alimentamos cada mañana y la dejamos trabajar toda la noche. Esa fermentación larga es la que da al pan su acidez suave, su miga abierta y una corteza que cruje al enfriarse.",
-  "story.ingredientsTitle": "Los ingredientes",
-  "story.ingredientsBody":
-    "Harina molida en piedra, agua, sal marina y tiempo. Los dulces llevan mantequilla de cultivo, vainilla de verdad y fruta del mercado. Mantenemos la lista corta a propósito.",
-  "story.shopTitle": "La tienda",
-  "story.shopBody":
-    "Horneamos de jueves a domingo y vendemos hasta que los estantes quedan vacíos. Los pedidos se hacen en línea y se recogen en la puerta de la panadería, donde espera la campana de latón.",
-  "story.quiet": "El buen pan es sobre todo paciencia. Nosotros estamos felices de esperar.",
+    "Banella nace del deseo de emprender, de encontrar algo que me mantuviera ocupada y que, al mismo tiempo, me permitiera crear algo propio.",
+  "story.paragraph2":
+    "Lo que comenzó como una inquietud y unas ganas de hacer algo diferente, poco a poco se convirtió en una pasión por el pan artesanal. Entre harinas, agua, masa madre y muchas horas de dedicación, fui descubriendo la satisfacción de crear algo con mis propias manos.",
+  "story.paragraph3":
+    "Hoy, Banella es mucho más que un emprendimiento: es un proyecto hecho con amor, paciencia y dedicación, que sigue creciendo con cada pan que llega a sus hogares.",
+  "story.paragraph4":
+    "Y aunque el camino continúa, me llena de alegría saber que todo comenzó con el simple deseo de intentarlo. 🤎",
   "story.artRye": "Un pan de centeno con semillas enfriándose en una rejilla",
 
   "pickup.eyebrow": "Pedidos y recogida",
