@@ -69,7 +69,7 @@ const en = {
   "menu.eyebrow": "The menu",
   "menu.title": "Fresh from the oven",
   "menu.lead":
-    "Breads are baked in small batches. Availability changes with the day, so the menu shows what is on the shelf right now.",
+    "Availability changes with the day, so the menu shows what is on the shelf right now.",
   "menu.filter": "Filter by category",
   "menu.search": "Search bakes",
   "menu.emptyTitle": "No bakes match that search",
@@ -510,7 +510,7 @@ const es: Record<TKey, string> = {
   "menu.eyebrow": "El menú",
   "menu.title": "Recién salido del horno",
   "menu.lead":
-    "Los panes se hornean en lotes pequeños. La disponibilidad cambia según el día, así que el menú muestra lo que hay en el estante ahora mismo.",
+    "La disponibilidad cambia según el día, así que el menú muestra lo que hay en el estante ahora mismo.",
   "menu.filter": "Filtrar por categoría",
   "menu.search": "Buscar panes",
   "menu.emptyTitle": "Ningún pan coincide con esa búsqueda",

@@ -176,7 +176,7 @@ def seed(session) -> dict[str, int]:
             "id": "p-preserve",
             "name": "Fig & Walnut Preserve",
             "category": "Pantry",
-            "description": "Small-batch preserve with less sugar and toasted walnuts.",
+            "description": "Preserve with less sugar and toasted walnuts.",
             "price": 570.0,
             "available": True,
             "featured": False,

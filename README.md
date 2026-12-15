@@ -1,6 +1,6 @@
 # BANELLA
 
-A website for a small-batch sourdough bakery, plus a private web app for the owner.
+A website for a home sourdough bakery, plus a private web app for the owner.
 
 - **Customer website:** browse the menu, read the bakery story, and place a pickup order.
 - **Owner app:** manage products, orders, inventory, pickups, and settings.
