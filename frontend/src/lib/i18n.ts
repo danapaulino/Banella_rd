@@ -113,7 +113,7 @@ const en = {
     "Today, Banella is much more than a business: it is a project made with love, patience, and dedication, growing with every loaf that reaches your home.",
   "story.paragraph4":
     "And even though the road continues, it fills me with joy to know that it all began with the simple wish to try. 🤎",
-  "story.artRye": "A seeded rye loaf cooling on a rack",
+  "story.photoAlt": "Hands kneading a loaf of sourdough bread on a wooden table",
 
   /* Pickup */
   "pickup.eyebrow": "Order and pickup",
@@ -551,7 +551,7 @@ const es: Record<TKey, string> = {
     "Hoy, Banella es mucho más que un emprendimiento: es un proyecto hecho con amor, paciencia y dedicación, que sigue creciendo con cada pan que llega a sus hogares.",
   "story.paragraph4":
     "Y aunque el camino continúa, me llena de alegría saber que todo comenzó con el simple deseo de intentarlo. 🤎",
-  "story.artRye": "Un pan de centeno con semillas enfriándose en una rejilla",
+  "story.photoAlt": "Manos amasando un pan de masa madre sobre una mesa de madera",
 
   "pickup.eyebrow": "Pedidos y recogida",
   "pickup.title": "Simple, como debe ser",

@@ -1,4 +1,4 @@
-import { Artwork } from "../../components/Artwork";
+import historiaPhoto from "../../assets/historia.jpeg";
 import { Sprig } from "../../components/Sprig";
 import { useT } from "../../lib/i18n";
 
@@ -18,7 +18,11 @@ export function Story() {
       <section class="section-tight">
         <div class="container split split-top">
           <div class="split-art">
-            <Artwork tint="rye" label={t("story.artRye")} />
+            <img
+              class="story-photo"
+              src={historiaPhoto}
+              alt={t("story.photoAlt")}
+            />
           </div>
           <div class="prose">
             <p>{t("story.paragraph2")}</p>

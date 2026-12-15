@@ -529,8 +529,17 @@ button {
 }
 
 .split-art .artwork,
+.split-art .story-photo,
 .detail-art .artwork {
   border-radius: var(--radius-lg);
+}
+
+.story-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--color-sage-100);
 }
 
 .prose {
