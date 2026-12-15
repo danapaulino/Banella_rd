@@ -88,10 +88,6 @@ export function Pickup() {
             <h3>{t("pickup.details")}</h3>
             <dl class="detail-list">
               <div>
-                <dt>{t("pickup.where")}</dt>
-                <dd>{db.settings.address}</dd>
-              </div>
-              <div>
                 <dt>{t("pickup.note")}</dt>
                 <dd>{db.settings.pickupNote}</dd>
               </div>

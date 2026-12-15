@@ -119,8 +119,6 @@ export function SiteLayout({
           </div>
           <div class="footer-col">
             <h3>{t("footer.visit")}</h3>
-            <p>{db.settings.address}</p>
-            <p>{db.settings.phone}</p>
             <p>{db.settings.email}</p>
           </div>
           <div class="footer-col">

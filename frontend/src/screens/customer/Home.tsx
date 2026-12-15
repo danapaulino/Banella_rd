@@ -94,11 +94,7 @@ export function Home() {
             </article>
             <article class="info-card">
               <h3>{t("home.sayHello")}</h3>
-              <p>
-                {db.settings.phone}
-                <br />
-                {db.settings.email}
-              </p>
+              <p>{db.settings.email}</p>
               <a href="#/contact">{t("home.contactUs")}</a>
             </article>
           </div>

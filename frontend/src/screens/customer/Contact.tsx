@@ -5,7 +5,6 @@ export function Contact() {
   const db = useDB();
   const t = useT();
   const settings = db.settings;
-  const phoneHref = `tel:${settings.phone.replace(/[^+\d]/g, "")}`;
   const mailSubject = encodeURIComponent(t("contact.subject"));
 
   return (
@@ -23,16 +22,6 @@ export function Contact() {
           <div class="panel">
             <h2>{t("contact.bakery")}</h2>
             <dl class="detail-list">
-              <div>
-                <dt>{t("contact.address")}</dt>
-                <dd>{settings.address}</dd>
-              </div>
-              <div>
-                <dt>{t("contact.phone")}</dt>
-                <dd>
-                  <a href={phoneHref}>{settings.phone}</a>
-                </dd>
-              </div>
               <div>
                 <dt>{t("contact.email")}</dt>
                 <dd>

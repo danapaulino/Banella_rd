@@ -28,6 +28,7 @@ browser are saved in the database and show up in the owner app.
 - [x] Basket and checkout save orders through the API
 - [x] Mobile layouts
 - [x] Customer site in Spanish and English; owner app always in Spanish
+- [x] Bakery address and phone are hidden on the customer site for now; email is shown instead. The fields stay in owner Settings so they can come back later.
 - [x] Product photos: the owner picks one in the product form
 - [x] Deployed to Vercel: <https://banella-rd.vercel.app>
 - [x] Backend API: products, orders, inventory, pickup slots, settings, owner login
