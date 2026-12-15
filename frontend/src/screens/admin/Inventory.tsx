@@ -174,7 +174,7 @@ export function Inventory() {
                 id="inventory-name"
                 value={name}
                 onInput={(event) => setName(event.currentTarget.value)}
-                placeholder="Stone-milled flour"
+                placeholder={t("admin.inv.namePlaceholder")}
                 data-testid="inventory-name"
               />
             </Field>

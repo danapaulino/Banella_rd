@@ -1,5 +1,7 @@
 /** Small wrapper around fetch for the BANELLA API. */
 
+import { activeLang, translate } from "./i18n";
+
 const API_BASE = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
 
 let token: string | null = null;
@@ -59,7 +61,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     throw new ApiError(
-      detailOf(body, `The server said no (${response.status}).`),
+      detailOf(
+        body,
+        translate(activeLang(), "common.serverError", { status: response.status }),
+      ),
       response.status,
     );
   }

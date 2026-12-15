@@ -3,7 +3,7 @@
 import { useEffect, useState } from "preact/hooks";
 
 import { currentPath } from "./router";
-import type { Category, OrderStatus } from "../types";
+import type { Category, OrderStatus, Tint } from "../types";
 
 export type Lang = "en" | "es";
 
@@ -17,6 +17,7 @@ const en = {
   "common.backHome": "Back to home",
   "common.notFoundTitle": "We could not find that page.",
   "common.notFoundBody": "The bake may have sold out, or the link is old.",
+  "common.serverError": "The server said no ({status}).",
 
   /* Customer navigation and footer */
   "nav.home": "Home",
@@ -233,6 +234,9 @@ const en = {
   /* Store messages */
   "store.signInAgain": "Please sign in again.",
   "store.genericError": "Something went wrong.",
+  "store.notFound": "We could not find that item.",
+  "store.productUnavailable": "One of the products is no longer available.",
+  "store.productSoldOut": "A product is sold out or low on stock.",
 
   /* Owner app */
   "admin.ownerApp": "Owner app",
@@ -343,12 +347,18 @@ const en = {
   "admin.form.newSubtitle": "Add a bake to the menu.",
   "admin.form.back": "← Back to products",
   "admin.form.name": "Name",
+  "admin.form.namePlaceholder": "Country Sourdough",
   "admin.form.category": "Category",
   "admin.form.price": "Price (RD$)",
   "admin.form.stock": "Stock",
   "admin.form.tint": "Artwork tint",
+  "admin.tint.sage": "Sage",
+  "admin.tint.wheat": "Wheat",
+  "admin.tint.rye": "Rye",
+  "admin.tint.cocoa": "Cocoa",
   "admin.form.allergens": "Allergens",
   "admin.form.allergensHint": "Separate with commas. Leave empty for none.",
+  "admin.form.allergensPlaceholder": "Gluten, Dairy",
   "admin.form.description": "Description",
   "admin.form.image": "Photo",
   "admin.form.imageHint": "JPG or PNG. The photo is resized automatically.",
@@ -382,6 +392,7 @@ const en = {
   "admin.inv.delete": "Delete",
   "admin.inv.addTitle": "Add ingredient",
   "admin.inv.name": "Name",
+  "admin.inv.namePlaceholder": "Stone-milled flour",
   "admin.inv.stock": "Stock",
   "admin.inv.unit": "Unit",
   "admin.inv.lowWarning": "Low warning at",
@@ -454,6 +465,7 @@ const es: Record<TKey, string> = {
   "common.notFoundTitle": "No encontramos esa página.",
   "common.notFoundBody":
     "Puede que el pan se haya agotado o que el enlace sea antiguo.",
+  "common.serverError": "El servidor respondió con un error ({status}).",
 
   "nav.home": "Inicio",
   "nav.menu": "Menú",
@@ -656,6 +668,9 @@ const es: Record<TKey, string> = {
 
   "store.signInAgain": "Vuelve a iniciar sesión.",
   "store.genericError": "Algo salió mal.",
+  "store.notFound": "No encontramos ese elemento.",
+  "store.productUnavailable": "Uno de los productos ya no está disponible.",
+  "store.productSoldOut": "Un producto está agotado o sin stock suficiente.",
 
   "admin.ownerApp": "App del dueño",
   "admin.nav.dashboard": "Panel",
@@ -760,12 +775,18 @@ const es: Record<TKey, string> = {
   "admin.form.newSubtitle": "Añade un pan al menú.",
   "admin.form.back": "← Volver a productos",
   "admin.form.name": "Nombre",
+  "admin.form.namePlaceholder": "Pan de masa madre",
   "admin.form.category": "Categoría",
   "admin.form.price": "Precio (RD$)",
   "admin.form.stock": "Stock",
   "admin.form.tint": "Tono de la ilustración",
+  "admin.tint.sage": "Salvia",
+  "admin.tint.wheat": "Trigo",
+  "admin.tint.rye": "Centeno",
+  "admin.tint.cocoa": "Cacao",
   "admin.form.allergens": "Alérgenos",
   "admin.form.allergensHint": "Separa con comas. Déjalo vacío si no hay.",
+  "admin.form.allergensPlaceholder": "Gluten, Lácteos",
   "admin.form.description": "Descripción",
   "admin.form.image": "Foto",
   "admin.form.imageHint": "JPG o PNG. La foto se ajusta de tamaño automáticamente.",
@@ -798,6 +819,7 @@ const es: Record<TKey, string> = {
   "admin.inv.delete": "Eliminar",
   "admin.inv.addTitle": "Añadir ingrediente",
   "admin.inv.name": "Nombre",
+  "admin.inv.namePlaceholder": "Harina de trigo",
   "admin.inv.stock": "Stock",
   "admin.inv.unit": "Unidad",
   "admin.inv.lowWarning": "Aviso bajo en",
@@ -953,4 +975,11 @@ export const STATUS_KEYS: Record<OrderStatus, TKey> = {
   ready: "status.ready",
   completed: "status.completed",
   cancelled: "status.cancelled",
+};
+
+export const TINT_KEYS: Record<Tint, TKey> = {
+  sage: "admin.tint.sage",
+  wheat: "admin.tint.wheat",
+  rye: "admin.tint.rye",
+  cocoa: "admin.tint.cocoa",
 };

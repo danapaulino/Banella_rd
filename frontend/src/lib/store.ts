@@ -89,7 +89,20 @@ function describe(error: unknown): string {
       writeJSON(SESSION_KEY, null);
       return translate(lang, "store.signInAgain");
     }
-    return error.message;
+    const detail = error.message;
+    if (detail === "Wrong email or password") {
+      return translate(lang, "login.error");
+    }
+    if (detail.startsWith("Unknown product:")) {
+      return translate(lang, "store.productUnavailable");
+    }
+    if (detail.endsWith("is sold out or low on stock")) {
+      return translate(lang, "store.productSoldOut");
+    }
+    if (detail.endsWith(" not found")) {
+      return translate(lang, "store.notFound");
+    }
+    return detail;
   }
   return error instanceof Error
     ? error.message

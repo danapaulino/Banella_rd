@@ -3,7 +3,7 @@ import { useState } from "preact/hooks";
 import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
 import { Modal } from "../../components/Modal";
-import { CATEGORY_KEYS, useT } from "../../lib/i18n";
+import { CATEGORY_KEYS, TINT_KEYS, useT } from "../../lib/i18n";
 import { photoToDataURL } from "../../lib/image";
 import { navigate } from "../../lib/router";
 import { deleteProduct, saveProduct, useDB } from "../../lib/store";
@@ -95,7 +95,7 @@ export function ProductForm({ id }: { id?: string }) {
               id="product-name"
               value={name}
               onInput={(event) => setName(event.currentTarget.value)}
-              placeholder="Country Sourdough"
+              placeholder={t("admin.form.namePlaceholder")}
               data-testid="product-name"
             />
           </Field>
@@ -148,7 +148,7 @@ export function ProductForm({ id }: { id?: string }) {
             >
               {TINTS.map((value) => (
                 <option key={value} value={value}>
-                  {value}
+                  {t(TINT_KEYS[value])}
                 </option>
               ))}
             </select>
@@ -163,7 +163,7 @@ export function ProductForm({ id }: { id?: string }) {
               id="product-allergens"
               value={allergens}
               onInput={(event) => setAllergens(event.currentTarget.value)}
-              placeholder="Gluten, Dairy"
+              placeholder={t("admin.form.allergensPlaceholder")}
             />
           </Field>
         </div>

@@ -86,6 +86,7 @@ Owner app: open http://localhost:5173/#/admin and sign in with
   saved in the browser.
 - Spanish is the default for customers.
 - The owner app is always in Spanish. The customer switch does not change it.
+- The demo data (products, inventory, settings, and order notes) is in Spanish too.
 - All interface text lives in `frontend/src/lib/i18n.ts`.
 - Text typed by the owner (product names, descriptions, settings) is shown as
   written. It is not translated.
