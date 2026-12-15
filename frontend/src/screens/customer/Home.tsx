@@ -1,4 +1,4 @@
-import { Artwork } from "../../components/Artwork";
+import pacienciaPhoto from "../../assets/paciencia.jpeg";
 import { ProductCard } from "../../components/ProductCard";
 import { Sprig } from "../../components/Sprig";
 import { useT } from "../../lib/i18n";
@@ -56,7 +56,11 @@ export function Home() {
       <section class="section section-sage">
         <div class="container split">
           <div class="split-art">
-            <Artwork tint="wheat" label={t("home.artLoaf")} />
+            <img
+              class="story-photo"
+              src={pacienciaPhoto}
+              alt={t("home.photoAlt")}
+            />
           </div>
           <div>
             <p class="eyebrow">{t("home.storyEyebrow")}</p>

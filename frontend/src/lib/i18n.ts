@@ -63,7 +63,8 @@ const en = {
   "home.pickupDetails": "Pickup details →",
   "home.sayHello": "Say hello",
   "home.contactUs": "Contact us →",
-  "home.artLoaf": "A fresh sourdough loaf",
+  "home.photoAlt":
+    "A loaf of sourdough dough resting in a wicker basket with a jar of starter beside it",
 
   /* Menu */
   "menu.eyebrow": "The menu",
@@ -505,7 +506,8 @@ const es: Record<TKey, string> = {
   "home.pickupDetails": "Detalles de recogida →",
   "home.sayHello": "Saluda",
   "home.contactUs": "Contáctanos →",
-  "home.artLoaf": "Un pan de masa madre recién hecho",
+  "home.photoAlt":
+    "Un pan de masa madre reposando en un cesto de mimbre junto a un tarro de masa madre",
 
   "menu.eyebrow": "El menú",
   "menu.title": "Recién salido del horno",
