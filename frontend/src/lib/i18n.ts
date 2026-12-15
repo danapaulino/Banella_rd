@@ -151,18 +151,13 @@ const en = {
   "contact.eyebrow": "Contact",
   "contact.title": "Come say hello",
   "contact.lead":
-    "We are a small team, so the quickest way to reach us is by email.",
+    "We are a small team. More ways to contact us are coming soon.",
   "contact.bakery": "The bakery",
-  "contact.email": "Email",
-  "contact.days": "Opening days",
-  "contact.daysValue": "Thursday to Sunday, 8:00 – 18:00",
   "contact.pickup": "Pickup",
-  "contact.emailBtn": "Email the bakery",
   "contact.note": "A note",
   "contact.noteBody":
     "Want to know what is baking this week? The menu is always the freshest place to look.",
   "contact.seeMenu": "See the menu",
-  "contact.subject": "BANELLA question",
 
   /* Basket */
   "cart.eyebrow": "Your order",
@@ -585,18 +580,13 @@ const es: Record<TKey, string> = {
   "contact.eyebrow": "Contacto",
   "contact.title": "Ven a saludar",
   "contact.lead":
-    "Somos un equipo pequeño, así que la forma más rápida de contactarnos es por correo.",
+    "Somos un equipo pequeño. Pronto compartiremos más formas de contactarnos.",
   "contact.bakery": "La panadería",
-  "contact.email": "Correo",
-  "contact.days": "Días de apertura",
-  "contact.daysValue": "De jueves a domingo, 8:00 – 18:00",
   "contact.pickup": "Recogida",
-  "contact.emailBtn": "Escribir a la panadería",
   "contact.note": "Una nota",
   "contact.noteBody":
     "¿Quieres saber qué se hornea esta semana? El menú siempre es el lugar más fresco para mirar.",
   "contact.seeMenu": "Ver el menú",
-  "contact.subject": "Consulta para BANELLA",
 
   "cart.eyebrow": "Tu pedido",
   "cart.title": "Cesta",

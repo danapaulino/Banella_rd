@@ -5,7 +5,6 @@ export function Contact() {
   const db = useDB();
   const t = useT();
   const settings = db.settings;
-  const mailSubject = encodeURIComponent(t("contact.subject"));
 
   return (
     <>
@@ -23,26 +22,10 @@ export function Contact() {
             <h2>{t("contact.bakery")}</h2>
             <dl class="detail-list">
               <div>
-                <dt>{t("contact.email")}</dt>
-                <dd>
-                  <a href={`mailto:${settings.email}`}>{settings.email}</a>
-                </dd>
-              </div>
-              <div>
-                <dt>{t("contact.days")}</dt>
-                <dd>{t("contact.daysValue")}</dd>
-              </div>
-              <div>
                 <dt>{t("contact.pickup")}</dt>
                 <dd>{settings.pickupNote}</dd>
               </div>
             </dl>
-            <a
-              class="btn btn-primary btn-block"
-              href={`mailto:${settings.email}?subject=${mailSubject}`}
-            >
-              {t("contact.emailBtn")}
-            </a>
           </div>
 
           <div class="panel panel-sage">
